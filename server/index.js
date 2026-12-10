@@ -1,3 +1,4 @@
+//entry point to app
 import dotenv from "dotenv";
 import app from "./src/app.js";
 
