@@ -1,6 +1,43 @@
-import mailgen from "mailgen";
+import Mailgen from "mailgen";
+import nodemailer from "nodemailer";
 
-export const emailVerificationMailgenContent = (username, verificationUrl) => {
+const sendEmail = async (options) => {
+  const mailGenerator = new Mailgen({
+    theme: "default",
+    product: {
+      name: "SplitApp",
+      link: "https://splitapp.com",
+    },
+  });
+
+  const emailTextual = mailGenerator.generatePlaintext(options.MailgenContent);
+  const emailHtml = mailGenerator.generate(options.MailgenContent);
+
+  const transporter = nodemailer.createTransport({
+    host: process.env.MAILTRAP_SMTP_HOST,
+    port: process.env.MAILTRAP_SMTP_PORT,
+    auth: {
+      user: process.env.MAILTRAP_SMTP_USER,
+      pass: process.env.MAILTRAP_SMTP_PASS,
+    },
+  });
+
+  const mail = {
+    from: "mail.splitapp@example.com",
+    to: options.email,
+    subject: options.subject,
+    text: emailTextual,
+    html: emailHtml,
+  };
+
+  try {
+    await transporter.sendMail(mail)
+  } catch (error) {
+    console.error("email service failed", error);
+  }
+};
+
+const emailVerificationMailgenContent = (username, verificationUrl) => {
   return {
     body: {
       name: username,
@@ -18,3 +55,5 @@ export const emailVerificationMailgenContent = (username, verificationUrl) => {
     },
   };
 };
+
+export { emailVerificationMailgenContent, sendEmail };
