@@ -1,60 +1,103 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
+const API_BASE_URL = (
+  import.meta.env.VITE_API_URL || "http://localhost:3000"
+).replace(/\/+$/, "");
+
 export function SignUpPage() {
   const navigate = useNavigate();
-  const [mobileNum, setMobileNum] = useState("");
+  const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
+  const [error, setError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    setError("");
+    setIsSubmitting(true);
+
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/v1/auth/register`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, email }),
+      });
+      const result = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        throw new Error(result.message || "Unable to register. Please try again.");
+      }
+
+      navigate("/");
+    } catch (requestError) {
+      setError(
+        requestError instanceof Error
+          ? requestError.message
+          : "Unable to connect to the server. Please try again.",
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
 
   return (
     <main className="flex min-h-dvh flex-col bg-black text-white">
       <form
-        onSubmit={(event) => {
-          event.preventDefault();
-          if (mobileNum.length == 10) {
-            navigate("/");
-          }
-        }}
+        onSubmit={handleSubmit}
         className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-6 pb-16"
       >
-        <h1 className="text-[32px] leading-tight font-bold">
-          Enter mobile number
-        </h1>
+        <h1 className="text-[32px] leading-tight font-bold">Create account</h1>
         <p className="mt-3 text-base text-zinc-400">
-          We will use this number to set up your account
+          Enter your username and email to get started
         </p>
 
         <div className="mt-10">
           <label
-            htmlFor="mobile-number"
+            htmlFor="username"
             className="mb-2 block text-sm text-zinc-300"
           >
-            Mobile number
+            Username
           </label>
-          <div className="flex h-14 items-center rounded-xl border border-zinc-700 bg-zinc-950 px-4 focus-within:border-emerald-400">
-            <span className="border-r border-zinc-700 pr-3 text-base text-zinc-300">
-              +91
-            </span>
-            <input
-              id="mobile-number"
-              name="mobileNumber"
-              type="tel"
-              inputMode="numeric"
-              pattern="[0-9]{10}"
-              minLength={10}
-              maxLength={10}
-              value={mobileNum}
-              placeholder="00000 00000"
-              onChange={(event) => setMobileNum(event.target.value.replace(/\D/g, ""))}
-              className="min-w-0 flex-1 border-0 bg-transparent px-3 text-lg text-white outline-none placeholder:text-zinc-600"
-              required
-            />
-          </div>
+          <input
+            id="username"
+            name="username"
+            type="text"
+            minLength={2}
+            value={username}
+            onChange={(event) => setUsername(event.target.value)}
+            className="h-14 w-full rounded-xl border border-zinc-700 bg-zinc-950 px-4 text-white outline-none focus:border-emerald-400"
+            required
+          />
         </div>
+
+        <div className="mt-5">
+          <label htmlFor="email" className="mb-2 block text-sm text-zinc-300">
+            Email
+          </label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            className="h-14 w-full rounded-xl border border-zinc-700 bg-zinc-950 px-4 text-white outline-none focus:border-emerald-400"
+            required
+          />
+        </div>
+
+        {error && (
+          <p className="mt-4 text-sm text-red-400" role="alert">
+            {error}
+          </p>
+        )}
+
         <button
           type="submit"
-          className="mt-6 h-10 rounded-2xl bg-[rgb(37,211,144)] text-white"
+          disabled={isSubmitting}
+          className="mt-6 h-10 rounded-2xl bg-[rgb(37,211,144)] text-white disabled:cursor-not-allowed disabled:opacity-60"
         >
-          Sign-In
+          {isSubmitting ? "Creating account..." : "Sign up"}
         </button>
       </form>
     </main>

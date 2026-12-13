@@ -2,7 +2,9 @@ import { User } from "../models/user.model.js";
 import { ApiResponse } from "../utils/api-response.js";
 import { ApiError } from "../utils/api-error.js";
 import { asyncHandler } from "../utils/async-handler.js";
+/*
 import { emailVerificationMailgenContent, sendEmail } from "../utils/mail.js";
+*/
 
 const generateRefreshToken = async (userId) => {
   try {
@@ -33,9 +35,11 @@ const registerUser = asyncHandler(async (req, res) => {
   const user = await User.create({
     email,
     username,
-    isEmailVerified: false,
+    // isEmailVerified: false,
+    isEmailVerified: true,
   });
 
+  /*
   try {
     const { unHashedToken, hashedToken, tokenExpiry } =
       user.generateTemporaryToken();
@@ -57,6 +61,7 @@ const registerUser = asyncHandler(async (req, res) => {
     await User.findByIdAndDelete(user._id); // don't leave a half-created user
     throw new ApiError(500, "Registration failed, please try again");
   }
+  */
 
   const createdUser = await User.findById(user._id).select(
     "-password -refreshToken -emailVerificationToken -emailVerificationExpiry",
