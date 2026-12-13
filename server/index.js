@@ -9,6 +9,11 @@ dotenv.config({
 
 const port = process.env.PORT || 3000;
 
+app.use((req, res, next) => {
+  console.log("incoming:", req.method, req.url);
+  next();
+});
+
 connectDB()
   .then(() => {
     app.listen(port, () => {
