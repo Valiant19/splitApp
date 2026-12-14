@@ -3,6 +3,7 @@ import {
   registerUser,
   verifyEmail,
   checkVerificationStatus,
+  getCurrentUser,
   loginUser,
   resendVerificationEmail
 } from "../controllers/auth.controller.js";
@@ -15,5 +16,6 @@ router.post("/log-in", loginUser);
 router.post("/resend-verification", resendVerificationEmail);
 router.get("/verify-email/:token", verifyEmail);
 router.get("/verification-status", checkVerificationStatus);
+router.get("/me", verifyAuth, getCurrentUser);
 
 export default router;

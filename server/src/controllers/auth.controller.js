@@ -136,6 +136,18 @@ const checkVerificationStatus = asyncHandler(async (req, res) => {
     );
 });
 
+const getCurrentUser = asyncHandler(async (req, res) => {
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(
+        200,
+        { uid: req.user._id.toString() },
+        "Current user retrieved",
+      ),
+    );
+});
+
 const loginUser = asyncHandler(async (req, res) => {
   const email = req.body.email?.trim().toLowerCase();
 
@@ -208,6 +220,7 @@ export {
   registerUser,
   verifyEmail,
   checkVerificationStatus,
+  getCurrentUser,
   loginUser,
   resendVerificationEmail,
 };

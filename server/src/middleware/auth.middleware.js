@@ -1,14 +1,18 @@
-import jwt from "jsonwebtoken";
 import { User } from "../models/user.model.js";
+import { ApiError } from "../utils/api-error.js";
+import { asyncHandler } from "../utils/async-handler.js";
 
-export const verifyAuth = async (req, res, next) => {
-  try {
-    const { id } = jwt.verify(req.cookies.token, process.env.JWT_SECRET);
-    const user = await User.findById(id).select("-password");
-    if (!user) throw new Error("User not found");
-    req.user = user;
-    next();
-  } catch {
-    res.status(401).json({ message: "Not logged in" });
+export const verifyAuth = asyncHandler(async (req, res, next) => {
+  const token = req.cookies?.uid;
+  if (!token) {
+    throw new ApiError(401, "Unauthorized request: no uid cookie");
   }
-};
+
+  const user = await User.findById(token);
+  if (!user) {
+    throw new ApiError(401, "Invalid token: user not found");
+  }
+
+  req.user = user;
+  next();
+});
