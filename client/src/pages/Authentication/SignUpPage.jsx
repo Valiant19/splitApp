@@ -99,6 +99,13 @@ export function SignUpPage() {
         >
           {isSubmitting ? "Creating account..." : "Sign up"}
         </button>
+        <button
+          type="button"
+          onClick={() => navigate("/log-in")}
+          className="mt-4 self-center text-sm text-zinc-400 hover:text-white"
+        >
+          Already have an account? Log in
+        </button>
       </form>
     </main>
   );

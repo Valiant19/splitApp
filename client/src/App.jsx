@@ -5,6 +5,7 @@ import { FriendsPage } from "./pages/FriendsPage/FriendsPage";
 import { GroupsPage } from "./pages/GroupsPage/GroupsPage";
 import { AddExpenseForm } from "./components/AddExpenseForm";
 import { SignUpPage } from "./pages/Authentication/SignUpPage";
+import { LogInPage } from "./pages/Authentication/LogInPage";
 import { IsVerified } from "./pages/Authentication/IsVerifiedPage";
 
 function App() {
@@ -12,6 +13,7 @@ function App() {
   return (
     <Routes>
       <Route path="/sign-up" element={<SignUpPage />} />
+      <Route path="/log-in" element={<LogInPage />} />
       <Route path="/verify-email" element={<IsVerified />} />
       <Route path="/home" element={<HomePage />} />
       <Route

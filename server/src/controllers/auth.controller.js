@@ -132,22 +132,25 @@ const checkVerificationStatus = asyncHandler(async (req, res) => {
 });
 
 const loginUser = asyncHandler(async (req, res) => {
-  const { email } = req.body;
+  const email = req.body.email?.trim().toLowerCase();
 
   if (!email) {
     throw new ApiError(400, "email is required");
   }
 
-  const normalizedEmail = email.trim().toLowerCase();
-  const existingUser = await User.findOne({ normalizedEmail });
+  const existingUser = await User.findOne({ email });
 
-  // controller
-  if (existingUser.isEmailVerified) {
-    return res.status(200).json(new ApiResponse(200, { next: "/" }, "ok"));
+  if (!existingUser || !existingUser.isEmailVerified) {
+    return res
+      .status(404)
+      .json(new ApiResponse(404, {}, "Email does not exist"));
   }
+
+  const next = "/home";
+
   return res
     .status(200)
-    .json(new ApiResponse(200, { next: "/verify-email" }, "ok"));
+    .json(new ApiResponse(200, { next, email: existingUser.email }, "ok"));
 });
 
 export { registerUser, verifyEmail, checkVerificationStatus, loginUser };
