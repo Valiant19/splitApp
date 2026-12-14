@@ -10,9 +10,9 @@ export function Footer() {
   const { pathname } = useLocation();
   return (
     <div className="text-white flex justify-between h-16 items-center pl-10 pr-10 border-t-3 rounded-2xl border-[#1f2022]">
-      <NavLink to="/" className="flex items-center justify-center">
+      <NavLink to="/home" className="flex items-center justify-center">
         <img
-          src={pathname === "/" ? homeIconActive : homeIcon}
+          src={pathname === "/home" ? homeIconActive : homeIcon}
           alt="homeIcon"
           className="w-7 h-7"
         />
