@@ -80,10 +80,6 @@ const registerUser = asyncHandler(async (req, res) => {
 const verifyEmail = asyncHandler(async (req, res) => {
   const { token } = req.params;
 
-  if (!token) {
-    throw new ApiError(400, "Verification token is missing");
-  }
-
   const hashedToken = crypto.createHash("sha256").update(token).digest("hex");
 
   const user = await User.findOne({
@@ -91,8 +87,9 @@ const verifyEmail = asyncHandler(async (req, res) => {
     emailVerificationExpiry: { $gt: Date.now() },
   });
 
+  // bad, expired or already-used link: back to the app
   if (!user) {
-    throw new ApiError(400, "Token is invalid or expired");
+    return res.redirect(`${process.env.CLIENT_URL}/sign-up`);
   }
 
   user.isEmailVerified = true;
@@ -100,9 +97,8 @@ const verifyEmail = asyncHandler(async (req, res) => {
   user.emailVerificationExpiry = undefined;
   await user.save({ validateBeforeSave: false });
 
-  return res
-    .status(200)
-    .json(new ApiResponse(200, { isEmailVerified: true }, "Email verified"));
+  // success: open the home page of the React app
+  return res.redirect(`${process.env.CLIENT_URL}/home`);
 });
 
 const checkVerificationStatus = asyncHandler(async (req, res) => {
