@@ -1,5 +1,4 @@
 import mongoose, { Schema } from "mongoose";
-import jwt from "jsonwebtoken";
 import crypto from "node:crypto";
 
 const userSchema = new Schema(
@@ -27,21 +26,11 @@ const userSchema = new Schema(
     emailVerificationExpiry: {
       type: Date,
     },
-    refreshToken: {
-      type: String,
-    },
   },
   {
     timestamps: true,
   },
 );
-
-// generate refresh token
-userSchema.methods.generateRefreshToken = function () {
-  return jwt.sign({ _id: this._id }, process.env.REFRESH_TOKEN_SECRET, {
-    expiresIn: process.env.REFRESH_TOKEN_EXPIRY,
-  });
-};
 
 // generate email verification token
 userSchema.methods.generateTemporaryToken = function () {

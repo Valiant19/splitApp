@@ -6,20 +6,6 @@ import { asyncHandler } from "../utils/async-handler.js";
 import { emailVerificationMailgenContent, sendEmail } from "../utils/mail.js";
 */
 
-const generateRefreshToken = async (userId) => {
-  try {
-    const user = await User.findById(userId);
-    const refreshToken = user.generateRefreshToken(); // singular, matches the model
-
-    user.refreshToken = refreshToken;
-    await user.save({ validateBeforeSave: false });
-    return { refreshToken };
-  } catch (error) {
-    console.error("refresh token error:", error);
-    throw new ApiError(500, "error generating refresh token");
-  }
-};
-
 const registerUser = asyncHandler(async (req, res) => {
   const { email, username } = req.body;
 
@@ -64,7 +50,7 @@ const registerUser = asyncHandler(async (req, res) => {
   */
 
   const createdUser = await User.findById(user._id).select(
-    "-password -refreshToken -emailVerificationToken -emailVerificationExpiry",
+    "-password -emailVerificationToken -emailVerificationExpiry",
   );
 
   if (!createdUser) {
@@ -87,20 +73,12 @@ const login = asyncHandler(async (req, res) => {
     throw new ApiError(404, "user doesn't exist");
   }
 
-  const { refreshToken } = await generateRefreshToken(user._id);
-
   const loggedInUser = await User.findById(user._id).select(
-    "-password -refreshToken -emailVerificationToken -emailVerificationExpiry",
+    "-password -emailVerificationToken -emailVerificationExpiry",
   );
-
-  const options = {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production", // works on http://localhost in dev
-  };
 
   return res
     .status(200)
-    .cookie("refreshToken", refreshToken, options)
     .json(
       new ApiResponse(
         200,
