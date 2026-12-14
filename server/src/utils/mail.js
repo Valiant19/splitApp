@@ -1,6 +1,7 @@
 import Mailgen from "mailgen";
 import nodemailer from "nodemailer";
 
+
 const sendEmail = async (options) => {
   const mailGenerator = new Mailgen({
     theme: "default",
@@ -34,6 +35,7 @@ const sendEmail = async (options) => {
     await transporter.sendMail(mail);
   } catch (error) {
     console.error("email service failed", error);
+    throw error;
   }
 };
 

@@ -29,7 +29,7 @@ export function SignUpPage() {
         throw new Error(result.message || "Unable to register. Please try again.");
       }
 
-      navigate("/");
+      navigate("/verify-email", { state: { email } });
     } catch (requestError) {
       setError(
         requestError instanceof Error

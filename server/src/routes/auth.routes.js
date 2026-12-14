@@ -1,12 +1,18 @@
 import { Router } from "express";
-import { registerUser, login } from "../controllers/auth.controller.js";
-import { validate } from "../middleware/validator.middleware.js";
-import {userRegisterValidator, loginValidator} from "../validators/index.js";
+import {
+  registerUser,
+  verifyEmail,
+  resendVerificationEmail,
+  login,
+  checkVerificationStatus,
+} from "../controllers/auth.controller.js";
 
 const router = Router();
 
-router.route("/register").post(userRegisterValidator(),validate, registerUser);
-
-router.route("/login").post(loginValidator(), validate, login);
+router.post("/register", registerUser);
+router.get("/verify-email/:token", verifyEmail);
+router.get("/verification-status", checkVerificationStatus);
+router.post("/resend-verification", resendVerificationEmail);
+router.post("/login", login);
 
 export default router;
