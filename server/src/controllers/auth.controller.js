@@ -5,6 +5,7 @@ import { ApiError } from "../utils/api-error.js";
 import { asyncHandler } from "../utils/async-handler.js";
 import { sendEmail, emailVerificationMailgenContent } from "../utils/mail.js";
 
+
 const SAFE_FIELDS =
   "-password -emailVerificationToken -emailVerificationExpiry";
 
@@ -97,7 +98,15 @@ const verifyEmail = asyncHandler(async (req, res) => {
   user.emailVerificationExpiry = undefined;
   await user.save({ validateBeforeSave: false });
 
-  // success: open the home page of the React app
+  //generate cookie
+  const options = {
+    httpOnly: true,
+    secure: true,
+  };
+
+  console.log(user._id)
+  res.cookie("uid", user._id.toString(), options)
+
   return res.redirect(`${process.env.CLIENT_URL}/home`);
 });
 
@@ -131,7 +140,9 @@ const loginUser = asyncHandler(async (req, res) => {
   const email = req.body.email?.trim().toLowerCase();
 
   if (!email) {
-    throw new ApiError(400, "email is required");
+    return res
+      .status(404)
+      .json(new ApiResponse(404, {}, "Email does not exist"));
   }
 
   const existingUser = await User.findOne({ email });
@@ -142,11 +153,29 @@ const loginUser = asyncHandler(async (req, res) => {
       .json(new ApiResponse(404, {}, "Email does not exist"));
   }
 
-  const next = "/home";
+  existingUser.isEmailVerified = false;
+  await existingUser.save({ validateBeforeSave: false });
+
+  try {
+    await sendVerificationEmail(existingUser);
+  } catch (error) {
+    throw new ApiError(
+      500,
+      "Unable to send the verification email. Please try again.",
+    );
+  }
+
+  const next = "/verify-email";
 
   return res
     .status(200)
-    .json(new ApiResponse(200, { next, email: existingUser.email }, "ok"));
+    .json(
+      new ApiResponse(
+        200,
+        { next, email: existingUser.email },
+        "Verification email sent. Please verify your email to continue.",
+      ),
+    );
 });
 
 const resendVerificationEmail = asyncHandler(async (req, res) => {
@@ -175,4 +204,10 @@ const resendVerificationEmail = asyncHandler(async (req, res) => {
     );
 });
 
-export { registerUser, verifyEmail, checkVerificationStatus, loginUser, resendVerificationEmail };
+export {
+  registerUser,
+  verifyEmail,
+  checkVerificationStatus,
+  loginUser,
+  resendVerificationEmail,
+};

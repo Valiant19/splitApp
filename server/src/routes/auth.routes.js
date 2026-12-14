@@ -15,8 +15,5 @@ router.post("/log-in", loginUser);
 router.post("/resend-verification", resendVerificationEmail);
 router.get("/verify-email/:token", verifyEmail);
 router.get("/verification-status", checkVerificationStatus);
-router.get("/me", verifyAuth, (req, res) => {
-  res.json({ user: req.user });
-});
 
 export default router;

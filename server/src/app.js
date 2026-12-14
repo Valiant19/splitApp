@@ -29,7 +29,7 @@ app.use("/api/v1/healthCheck", healthCheckRouter);
 app.use("/api/v1/auth", authRouter);
 
 app.get("/", (req, res) => {
-  res.send("hello world");
+  res.send(req.cookies.uid);
 });
 
 export default app;
