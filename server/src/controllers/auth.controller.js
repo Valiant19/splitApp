@@ -153,4 +153,30 @@ const loginUser = asyncHandler(async (req, res) => {
     .json(new ApiResponse(200, { next, email: existingUser.email }, "ok"));
 });
 
-export { registerUser, verifyEmail, checkVerificationStatus, loginUser };
+const resendVerificationEmail = asyncHandler(async (req, res) => {
+  const email = req.body.email?.trim().toLowerCase();
+
+  if (!email) {
+    throw new ApiError(400, "Email is required");
+  }
+
+  const user = await User.findOne({ email });
+
+  // only send if the user exists and still needs to verify
+  if (user && !user.isEmailVerified) {
+    await sendVerificationEmail(user);
+  }
+
+  // same reply either way, so nobody can find out which emails are registered
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(
+        200,
+        {},
+        "If that account exists and is unverified, an email has been sent.",
+      ),
+    );
+});
+
+export { registerUser, verifyEmail, checkVerificationStatus, loginUser, resendVerificationEmail };

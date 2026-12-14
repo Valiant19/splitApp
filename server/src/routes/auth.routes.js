@@ -4,12 +4,14 @@ import {
   verifyEmail,
   checkVerificationStatus,
   loginUser,
+  resendVerificationEmail
 } from "../controllers/auth.controller.js";
 
 const router = Router();
 
 router.post("/register", registerUser);
 router.post("/log-in", loginUser);
+router.post("/resend-verification", resendVerificationEmail);
 router.get("/verify-email/:token", verifyEmail);
 router.get("/verification-status", checkVerificationStatus);
 

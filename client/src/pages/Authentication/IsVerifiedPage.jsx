@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
 const API_BASE_URL = (
@@ -8,9 +8,11 @@ const API_BASE_URL = (
 export function IsVerified() {
   const navigate = useNavigate();
   const email = useLocation().state?.email;
+  const [resendMessage, setResendMessage] = useState("");
+  const [isResending, setIsResending] = useState(false);
 
   useEffect(() => {
-    if (!email) return navigate("/signup");
+    if (!email) return navigate("/sign-up", { replace: true });
 
     const id = setInterval(async () => {
       try {
@@ -27,12 +29,41 @@ export function IsVerified() {
     return () => clearInterval(id);
   }, [email, navigate]);
 
-  const resend = () =>
-    fetch(`${API_BASE_URL}/api/v1/auth/resend-verification`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email }),
-    });
+  async function resend() {
+    setResendMessage("");
+    setIsResending(true);
+
+    try {
+      const response = await fetch(
+        `${API_BASE_URL}/api/v1/auth/resend-verification`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email }),
+        },
+      );
+      const result = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        throw new Error(
+          result.message || "Unable to resend verification email.",
+        );
+      }
+
+      setResendMessage(
+        result.message ||
+          "If that account exists and is unverified, an email has been sent.",
+      );
+    } catch (requestError) {
+      setResendMessage(
+        requestError instanceof Error
+          ? requestError.message
+          : "Unable to connect to the server. Please try again.",
+      );
+    } finally {
+      setIsResending(false);
+    }
+  }
 
   return (
     <main className="flex min-h-dvh items-center justify-center bg-black px-6 text-center text-white">
@@ -46,14 +77,20 @@ export function IsVerified() {
         <button
           type="button"
           onClick={resend}
-          className="mt-4 text-sm text-[#25d390] underline underline-offset-4"
+          disabled={isResending}
+          className="mt-4 text-sm text-[#25d390] underline underline-offset-4 disabled:opacity-60"
         >
-          Resend verification mail
+          {isResending ? "Sending..." : "Resend verification mail"}
         </button>
+        {resendMessage && (
+          <p className="mt-3 text-sm text-zinc-400" role="status">
+            {resendMessage}
+          </p>
+        )}
         <div>
           <button
             type="button"
-            onClick={() => navigate("/signup")}
+            onClick={() => navigate("/sign-up")}
             className="mt-4 text-sm text-zinc-400 hover:text-white"
           >
             Made a mistake?
