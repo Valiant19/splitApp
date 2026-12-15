@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { AddExpenseButton } from "../../components/AddExpenseButton";
-import { formatMoney } from "../../utils/formatMoney";
 import { FriendContainer } from "./FriendContainer";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
@@ -19,12 +18,16 @@ export function FriendsBody({ userId }) {
 
         const response = await fetch(
           `${API_URL}/api/v1/users/${userId}/friends`,
+          {
+            credentials: "include",
+          },
         );
-        const data = await response.json();
 
         if (!response.ok) {
-          throw new Error(data.message || "Failed to fetch friends");
+          throw new Error(`Failed to fetch friends (status ${response.status})`);
         }
+
+        const data = await response.json();
 
         // Normalize MongoDB fields (_id, username) to match FriendContainer's expected shape
         const formattedFriends = (

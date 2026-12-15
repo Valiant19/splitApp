@@ -5,7 +5,7 @@ import cookieParser from "cookie-parser";
 import healthCheckRouter from "./routes/healthcheck.routes.js";
 import authRouter from "./routes/auth.routes.js";
 import pagesRouter from "./routes/pages.routes.js";
-import friendsRouter from "./routes/friends.routes.js"
+import usersRouter from "./routes/users.routes.js"
 
 const app = express();
 
@@ -30,7 +30,7 @@ app.use("/api/v1/healthCheck", healthCheckRouter);
 app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/pages", pagesRouter);
 
-app.use("/api/v1/users", friendsRouter);
+app.use("/api/v1/users", usersRouter);
 
 
 app.get("/", (req, res) => {
