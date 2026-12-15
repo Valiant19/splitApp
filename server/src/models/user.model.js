@@ -1,5 +1,6 @@
 import mongoose, { Schema } from "mongoose";
 import crypto from "node:crypto";
+import { type } from "node:os";
 
 const userSchema = new Schema(
   {
@@ -25,6 +26,12 @@ const userSchema = new Schema(
     emailVerificationExpiry: {
       type: Date,
     },
+    friends: [
+      {
+        type: Schema.Types.ObjectId,
+        ref: "User",
+      },
+    ],
   },
   {
     timestamps: true,

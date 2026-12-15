@@ -102,6 +102,7 @@ const verifyEmail = asyncHandler(async (req, res) => {
   const options = {
     httpOnly: true,
     secure: true,
+    maxAge: 30 * 24 * 60 * 60 * 1000
   };
 
   console.log(user._id)
