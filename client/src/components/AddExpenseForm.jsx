@@ -9,9 +9,9 @@ export function AddExpenseForm() {
   return (
     <div className="text-white px-3 pt-3 w-full max-w-full overflow-x-hidden">
       <div className="header flex justify-between items-center mb-9">
-        <img src={backSvg} alt="Back" onClick={() => navigate("/home")} />
+        <img src={backSvg} alt="Back" onClick={() => navigate("/account")} />
         <div className="text-2xl">Add expense</div>
-        <img src={tickSvg} alt="done" onClick={() => navigate("/home")} />
+        <img src={tickSvg} alt="done" onClick={() => navigate("/account")} />
       </div>
 
       <div className="body">

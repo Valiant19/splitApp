@@ -28,7 +28,7 @@ export function LogInPage() {
         throw new Error(result.message || "Unable to login. Please try again.");
       }
 
-      navigate(result.data?.next || "/home", {
+      navigate(result.data?.next || "/account", {
         state: { email: result.data?.email || email },
       });
     } catch (requestError) {

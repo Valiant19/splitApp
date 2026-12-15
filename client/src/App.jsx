@@ -1,6 +1,6 @@
 import "./App.css";
 import { Routes, Route } from "react-router-dom";
-import { HomePage } from "./pages/HomePage/HomePage";
+import { AccountPage } from "./pages/AccountPage/AccountPage";
 import { FriendsPage } from "./pages/FriendsPage/FriendsPage";
 import { GroupsPage } from "./pages/GroupsPage/GroupsPage";
 import { AddExpenseForm } from "./components/AddExpenseForm";
@@ -17,7 +17,8 @@ function App() {
       <Route path="/sign-up" element={<SignUpPage />} />
       <Route path="/log-in" element={<LogInPage />} />
       <Route path="/verify-email" element={<IsVerified />} />
-      <Route path="/home" element={<HomePage />} />
+      <Route path="/account" element={<AccountPage />} />
+      <Route path="/home" element={<AccountPage />} />
       <Route path="/" element={<IsValidUser />} />
       <Route
         path="/friends"
