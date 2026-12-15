@@ -4,29 +4,30 @@ import { User } from "../models/user.model.js";
 
 const addFriend = async (req, res) => {
   try {
-    const { currentUserId, friendId } = req.body;
+    const {email } = req.body;
+    const currentUserId = req.user._id.toString();
 
-    // 1. Prevent adding yourself
+    if (!email) {
+      return res.status(400).json({ message: "Email is required." });
+    }
+
+    // find the friend by email
+    const friend = await User.findOne({ email: email.trim().toLowerCase() });
+    if (!friend) {
+      return res.status(404).json({ message: "No user found with this email." });
+    }
+
+    const friendId = friend._id.toString();
+
+    // prevent adding yourself
     if (currentUserId === friendId) {
-      return res
-        .status(400)
-        .json({ message: "You cannot add yourself as a friend." });
+      return res.status(400).json({ message: "You cannot add yourself as a friend." });
     }
 
-    // 2. Verify target user exists
-    const friendExists = await User.findById(friendId);
-    if (!friendExists) {
-      return res.status(404).json({ message: "User not found." });
-    }
-
-    // 3. Add to both users' friends arrays ($addToSet prevents duplicates)
+    // add to both users' friends arrays ($addToSet prevents duplicates)
     await Promise.all([
-      User.findByIdAndUpdate(currentUserId, {
-        $addToSet: { friends: friendId },
-      }),
-      User.findByIdAndUpdate(friendId, {
-        $addToSet: { friends: currentUserId },
-      }),
+      User.findByIdAndUpdate(currentUserId, { $addToSet: { friends: friendId } }),
+      User.findByIdAndUpdate(friendId, { $addToSet: { friends: currentUserId } }),
     ]);
 
     res.status(200).json({ message: "Friend added successfully." });
@@ -34,6 +35,7 @@ const addFriend = async (req, res) => {
     res.status(500).json({ message: error.message });
   }
 };
+
 const getFriends = async (req, res) => {
   try {
     const { id } = req.params;

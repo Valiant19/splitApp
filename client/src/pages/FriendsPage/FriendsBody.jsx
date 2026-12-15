@@ -24,7 +24,9 @@ export function FriendsBody({ userId }) {
         );
 
         if (!response.ok) {
-          throw new Error(`Failed to fetch friends (status ${response.status})`);
+          throw new Error(
+            `Failed to fetch friends (status ${response.status})`,
+          );
         }
 
         const data = await response.json();
