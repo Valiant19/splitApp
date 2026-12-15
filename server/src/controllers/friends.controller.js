@@ -40,7 +40,10 @@ const getFriends = async (req, res) => {
     // 2. Find user and populate only safe public fields from the User collection
     const user = await User.findById(id)
       .select("friends")
-      .populate("friends", "username email");
+      .populate({
+        path: "friends",
+        select: "_id username email",
+      });
 
     // 3. Handle non-existent user
     if (!user) {

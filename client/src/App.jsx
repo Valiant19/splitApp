@@ -11,6 +11,7 @@ import IsValidUser from "./pages/Authentication/IsValidUser";
 
 function App() {
   const netBalance = -100;
+
   return (
     <Routes>
       <Route path="/sign-up" element={<SignUpPage />} />
@@ -20,7 +21,7 @@ function App() {
       <Route path="/" element={<IsValidUser />} />
       <Route
         path="/friends"
-        element={<FriendsPage netBalance={netBalance} />}
+        element={<FriendsPage />}
       />
       <Route path="/groups" element={<GroupsPage netBalance={netBalance} />} />
       <Route path="/add-expense" element={<AddExpenseForm />} />
