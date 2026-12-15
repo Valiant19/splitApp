@@ -7,7 +7,6 @@ import { UserContext } from "../../context/UserContext";
 
 export function FriendsPage() {
   const { user } = useContext(UserContext);
-  console.log(user);
   if (!user) {
     return <p>Loading...</p>;
   }
