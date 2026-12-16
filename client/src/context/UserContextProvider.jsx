@@ -11,7 +11,7 @@ const UserContextProvider = ({ children }) => {
   useEffect(() => {
     const fetchCurrentUser = async () => {
       try {
-        const response = await fetch(`${API_URL}/api/v1/users/current-user`, {
+        const response = await fetch(`${API_URL}/api/v1/auth/me`, {
           method: "GET",
           credentials: "include", // sends the cookie
         });
@@ -28,7 +28,7 @@ const UserContextProvider = ({ children }) => {
           throw new Error(data.message || "Failed to fetch current user");
         }
 
-        setUser(data.user || data.data || data);
+        setUser(data.data);
       } catch (err) {
         setUser(null);
         setError(err.message);

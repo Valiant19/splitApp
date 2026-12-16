@@ -65,21 +65,4 @@ const getFriends = async (req, res) => {
     return res.status(500).json({ message: error.message });
   }
 };
-const currentUser = async (req, res) => {
-  try {
-    const token = req.cookies?.uid;
-    if (!token) {
-      return res
-        .status(401)
-        .json({ message: "Not authenticated. No uid cookie found." });
-    }
-    const user = await User.findById(token);
-    if (!user) {
-      return res.status(404).json({ message: "User not found." });
-    }
-    return res.status(200).json({ user });
-  } catch (error) {
-    return res.status(401).json({ message: "Invalid or expired token." });
-  }
-};
-export { addFriend, getFriends, currentUser };
+export { addFriend, getFriends };

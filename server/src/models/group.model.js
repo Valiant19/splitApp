@@ -29,10 +29,6 @@ const groupSchema = new Schema(
         required: true,
       },
     ],
-    simplifyDebts: {
-      type: Boolean,
-      default: true,
-    },
   },
   {
     timestamps: true,
