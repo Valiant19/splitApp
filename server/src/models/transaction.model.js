@@ -17,7 +17,7 @@ const splitDetailSchema = new Schema(
   { _id: false } // Prevents Mongoose from generating unnecessary _id for every split item
 );
 
-const expenseSchema = new Schema(
+const transactionSchema = new Schema(
   {
     description: {
       type: String,
@@ -41,7 +41,7 @@ const expenseSchema = new Schema(
     },
     splitType: {
       type: String,
-      enum: ["EQUAL", "EXACT", "PERCENTAGE"],
+      enum: ["EQUAL", "PERCENTAGE"],
       default: "EQUAL",
       required: true,
     },
@@ -59,4 +59,4 @@ const expenseSchema = new Schema(
   }
 );
 
-export const Expense = mongoose.model("Expense", expenseSchema);
+export const Transaction = mongoose.model("Transaction", transactionSchema);

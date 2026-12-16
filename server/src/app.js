@@ -6,6 +6,7 @@ import healthCheckRouter from "./routes/healthcheck.routes.js";
 import authRouter from "./routes/auth.routes.js";
 import usersRouter from "./routes/users.routes.js"
 import groupRouter from "./routes/groups.routes.js"
+import transactionRouter from "./routes/transaction.routes.js"
 
 const app = express();
 
@@ -31,7 +32,10 @@ app.use("/api/v1/auth", authRouter);
 
 app.use("/api/v1/users", usersRouter);
 
-app.use("/api/v1/groups", groupRouter)
+app.use("/api/v1/groups", groupRouter);
+
+app.use("/api/v1/transactions", transactionRouter)
+
 
 app.get("/", (req, res) => {
   res.send(req.cookies.uid);
