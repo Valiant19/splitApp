@@ -1,4 +1,5 @@
-import { Transaction } from"../models/transaction.model.js";
+import { Group } from "../models/group.model.js";
+import { Transaction } from "../models/transaction.model.js";
 
 const addTransaction = async (req, res) => {
   try {
@@ -70,6 +71,12 @@ const addTransaction = async (req, res) => {
       splits: finalSplits,
     });
 
+    if (groupId) {
+      await Group.findByIdAndUpdate(groupId, {
+        $addToSet: { transactions: transaction._id },
+      });
+    }
+
     res.status(201).json({
       message: "Expense added successfully",
       transaction,
@@ -78,6 +85,5 @@ const addTransaction = async (req, res) => {
     res.status(500).json({ message: error.message });
   }
 };
-
 
 export { addTransaction };

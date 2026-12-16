@@ -24,6 +24,13 @@ const groupSchema = new Schema(
         required: true,
       },
     ],
+    transactions: [
+      {
+        type: Schema.Types.ObjectId,
+        ref: "Transaction",
+        required: true,
+      },
+    ],
   },
   {
     timestamps: true,
