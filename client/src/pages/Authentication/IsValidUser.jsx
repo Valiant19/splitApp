@@ -54,7 +54,7 @@ export function IsValidUser() {
     if (loading) return;
 
     if (uid) {
-      navigate("/account", { state: { uid }, replace: true });
+      navigate("/groups", { state: { uid }, replace: true });
     } else {
       navigate("/sign-up", { replace: true });
     }

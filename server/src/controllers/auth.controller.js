@@ -108,7 +108,7 @@ const verifyEmail = asyncHandler(async (req, res) => {
   console.log(user._id)
   res.cookie("uid", user._id.toString(), options)
 
-  return res.redirect(`${process.env.CLIENT_URL}/home`);
+  return res.redirect(`${process.env.CLIENT_URL}/groups`);
 });
 
 const checkVerificationStatus = asyncHandler(async (req, res) => {

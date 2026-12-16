@@ -19,7 +19,6 @@ function App() {
       <Route path="/log-in" element={<LogInPage />} />
       <Route path="/verify-email" element={<IsVerified />} />
       <Route path="/account" element={<AccountPage />} />
-      <Route path="/home" element={<AccountPage />} />
       <Route path="/" element={<IsValidUser />} />
       <Route
         path="/friends"
