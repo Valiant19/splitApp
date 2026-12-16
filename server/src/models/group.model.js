@@ -12,11 +12,6 @@ const groupSchema = new Schema(
       trim: true,
       default: "",
     },
-    category: {
-      type: String,
-      enum: ["TRIP", "HOME", "COUPLE", "OTHER"],
-      default: "OTHER",
-    },
     createdBy: {
       type: Schema.Types.ObjectId,
       ref: "User",

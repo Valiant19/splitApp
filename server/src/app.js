@@ -4,8 +4,8 @@ import cookieParser from "cookie-parser";
 
 import healthCheckRouter from "./routes/healthcheck.routes.js";
 import authRouter from "./routes/auth.routes.js";
-import pagesRouter from "./routes/pages.routes.js";
 import usersRouter from "./routes/users.routes.js"
+import groupRouter from "./routes/groups.routes.js"
 
 const app = express();
 
@@ -28,10 +28,10 @@ app.use(
 // Routes
 app.use("/api/v1/healthCheck", healthCheckRouter);
 app.use("/api/v1/auth", authRouter);
-app.use("/api/v1/pages", pagesRouter);
 
 app.use("/api/v1/users", usersRouter);
 
+app.use("/api/v1/groups", groupRouter)
 
 app.get("/", (req, res) => {
   res.send(req.cookies.uid);
