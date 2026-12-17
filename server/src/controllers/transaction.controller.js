@@ -5,7 +5,7 @@ const addTransaction = async (req, res) => {
   try {
     const { description, totalAmount, splitType, splits } = req.body;
     const paidBy = req.user._id.toString();
-    const groupId = req.params.groupId || null; // null for 1-on-1 expenses
+    const groupId = req.params.groupId || null;
 
     // 1. Basic validation
     if (!totalAmount || !splitType || !splits) {
