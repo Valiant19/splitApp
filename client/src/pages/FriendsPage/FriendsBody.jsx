@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { FriendContainer } from "./FriendContainer";
+import axios from "axios";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
 
@@ -15,24 +16,16 @@ export function FriendsBody({ userId }) {
       try {
         setError("");
 
-        const response = await fetch(
+        const { data } = await axios.get(
           `${API_URL}/api/v1/users/${userId}/friends`,
           {
-            credentials: "include",
+            withCredentials: true,
           },
         );
 
-        if (!response.ok) {
-          throw new Error(
-            `Failed to fetch friends (status ${response.status})`,
-          );
-        }
-
-        const data = await response.json();
-
         // Normalize MongoDB fields (_id, username) to match FriendContainer's expected shape
         const formattedFriends = (
-          Array.isArray(data.friends) ? data.friends : []
+          Array.isArray(data?.friends) ? data.friends : []
         )
           .filter(Boolean)
           .map((friend) => {
