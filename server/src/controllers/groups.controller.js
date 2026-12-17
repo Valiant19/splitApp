@@ -42,4 +42,37 @@ const getGroups = async (req, res) => {
   }
 };
 
-export { addGroup, getGroups };
+//get Transactions
+//what to send - description, paid by, createdAt, amount, split
+const getTransactions = async (req, res) => {
+  try {
+    const groupId = req.params.groupId;
+    const currentUser = req.user._id;
+
+    const group = await Group.findOne({
+      _id: groupId,
+      members: currentUser,
+    }).populate({
+      path: "transactions",
+      options: { sort: { createdAt: -1 } },
+      populate: [
+        { path: "paidBy", select: "username" },
+        { path: "splits.user", select: "username" },
+      ],
+    });
+
+    if (!group) {
+      return res
+        .status(404)
+        .json({ message: "Group not found or you are not a member" });
+    }
+
+    res.status(200).json({ transactions: group.transactions });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+//get settlements
+
+export { addGroup, getGroups, getTransactions };

@@ -10,19 +10,19 @@ const tabs = ["transactions", "settlements", "members"];
 
 const transactions = [
   {
-    title: "Dinner at The Beach Shack",
+    description: "Dinner at The Beach Shack",
     paidBy: "Kunal",
     date: "Today",
     amount: "₹ 2,400",
   },
   {
-    title: "Cab to the hotel",
+    description: "Cab to the hotel",
     paidBy: "Aarav",
     date: "Yesterday",
     amount: "₹ 850",
   },
   {
-    title: "Groceries",
+    description: "Groceries",
     paidBy: "Priya",
     date: "12 Jun",
     amount: "₹ 1,280",
@@ -131,7 +131,7 @@ export function GroupDetailsPage() {
             <div className="overflow-hidden rounded-2xl border border-[#2a2a2d] bg-[#1c1c1e]">
               {transactions.map((transaction, index) => (
                 <article
-                  key={transaction.title}
+                  key={transaction.description}
                   className={`flex items-center gap-3 px-3.5 py-3 ${
                     index > 0 ? "border-t border-[#2a2a2d]" : ""
                   }`}
@@ -139,7 +139,7 @@ export function GroupDetailsPage() {
                   <Avatar name={transaction.paidBy} />
                   <div className="min-w-0 flex-1">
                     <h3 className="truncate text-base font-medium">
-                      {transaction.title}
+                      {transaction.description}
                     </h3>
                     <p className="mt-0.5 text-sm text-[#8a8f98]">
                       {transaction.paidBy} paid · {transaction.date}
