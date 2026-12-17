@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { AddExpenseButton } from "../../components/AddExpenseButton";
 import { FriendContainer } from "./FriendContainer";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
@@ -104,7 +103,6 @@ export function FriendsBody({ userId }) {
       </div>
 
       <div className="h-4"></div>
-      <AddExpenseButton />
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { Routes, Route } from "react-router-dom";
 import { AccountPage } from "./pages/AccountPage/AccountPage";
 import { FriendsPage } from "./pages/FriendsPage/FriendsPage";
 import { GroupsPage } from "./pages/GroupsPage/GroupsPage";
+import { GroupDetailsPage } from "./pages/GroupsPage/GroupDetailsPage";
 import { AddGroupPage } from "./pages/GroupsPage/AddGroupPage";
 import { AddExpenseForm } from "./components/AddExpenseForm";
 import { SignUpPage } from "./pages/Authentication/SignUpPage";
@@ -25,6 +26,7 @@ function App() {
         element={<FriendsPage />}
       />
       <Route path="/groups" element={<GroupsPage netBalance={netBalance} />} />
+      <Route path="/groups/:groupId" element={<GroupDetailsPage />} />
       <Route path="/add-group" element={<AddGroupPage />} />
       <Route path="/add-expense" element={<AddExpenseForm />} />
     </Routes>

@@ -10,7 +10,7 @@ export function Footer() {
     <div className="text-white flex justify-between h-16 items-center pl-10 pr-10 border-t-3 rounded-2xl border-[#1f2022]">
       <NavLink to="/groups" aria-label="Groups" className="flex items-center justify-center">
         <img
-          src={pathname === "/groups" ? groupIconActive : groupIcon}
+          src={pathname.startsWith("/groups") ? groupIconActive : groupIcon}
           alt="Groups"
           className="w-7 h-7"
         />

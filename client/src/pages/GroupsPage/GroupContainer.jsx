@@ -1,15 +1,21 @@
 import tripIcon from "../../assets/images/trip-icon.svg";
 import { formatMoney } from "../../utils/formatMoney";
+import { Link } from "react-router-dom";
 
 export function GroupContainer({ group }) {
   return (
-    <div className="flex min-h-20 items-center pl-1 pr-1">
+    <Link
+      to={`/groups/${group._id}`}
+      state={{ group }}
+      className="flex min-h-20 items-center rounded-xl pl-1 pr-1 transition-colors hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-[#25d390]"
+      aria-label={`Open ${group.name}`}
+    >
       <img
         src={tripIcon}
-        alt="Trip"
-        className="h-18 w-18 shrink-0 object-contain mt-0.5"
+        alt=""
+        className="mt-0.5 h-18 w-18 shrink-0 object-contain"
       />
-      <div className="text-white ml-3">
+      <div className="ml-3 text-white">
         <div className="text-2xl font-medium">{group.name}</div>
         <div>
           {group.balance > 0 && `owes you ₹${formatMoney(group.balance)}`}
@@ -18,6 +24,9 @@ export function GroupContainer({ group }) {
             `you'll pay ₹${formatMoney(Math.abs(group.balance))}`}
         </div>
       </div>
-    </div>
+      <span className="ml-auto pr-2 text-2xl text-[#7b7d83]" aria-hidden="true">
+        ›
+      </span>
+    </Link>
   );
 }

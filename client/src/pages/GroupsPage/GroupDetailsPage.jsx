@@ -1,0 +1,287 @@
+import { useContext, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { Footer } from "../../components/Footer";
+import { Avatar } from "../../components/Avatar";
+import { UserContext } from "../../context/UserContext";
+import { NewTransactionForm } from "./NewTransactionForm";
+import arrowLeft from "../../assets/images/arrow-left.svg";
+
+const tabs = ["transactions", "settlements", "members"];
+
+const transactions = [
+  {
+    title: "Dinner at The Beach Shack",
+    paidBy: "Kunal",
+    date: "Today",
+    amount: "₹ 2,400",
+  },
+  {
+    title: "Cab to the hotel",
+    paidBy: "Aarav",
+    date: "Yesterday",
+    amount: "₹ 850",
+  },
+  {
+    title: "Groceries",
+    paidBy: "Priya",
+    date: "12 Jun",
+    amount: "₹ 1,280",
+  },
+];
+
+const settlements = [
+  { from: "Aarav", to: "Kunal", date: "Yesterday", amount: "₹ 600" },
+  { from: "Priya", to: "Kunal", date: "10 Jun", amount: "₹ 420" },
+];
+
+export function GroupDetailsPage() {
+  const navigate = useNavigate();
+  const { state } = useLocation();
+  const { user } = useContext(UserContext);
+  const group = state?.group;
+  const [activeTab, setActiveTab] = useState("transactions");
+  const [showTransactionForm, setShowTransactionForm] = useState(false);
+
+  const currentUser = user
+    ? {
+        _id: user._id,
+        username: user.username || "You",
+      }
+    : null;
+  const members = Array.isArray(group?.members) ? [...group.members] : [];
+
+  if (
+    currentUser &&
+    !members.some(
+      (member) =>
+        String(member?._id ?? member) === String(currentUser._id) ||
+        member?.username === currentUser.username,
+    )
+  ) {
+    members.unshift(currentUser);
+  }
+
+  const groupName = group?.name || "Group";
+  const description =
+    group?.description?.trim() || "Shared expenses, settlements and members.";
+
+  if (showTransactionForm) {
+    return (
+      <NewTransactionForm
+        groupId={group?._id}
+        members={members}
+        currentUser={currentUser}
+        onCancel={() => setShowTransactionForm(false)}
+      />
+    );
+  }
+
+  return (
+    <div className="flex h-dvh flex-col bg-black text-white">
+      {/* Header */}
+      <header className="px-4 pb-2 pt-4">
+        <button
+          type="button"
+          onClick={() => navigate("/groups")}
+          aria-label="Back to groups"
+          className="mb-3 flex h-8 w-8 items-center justify-center rounded-full hover:bg-white/10"
+        >
+          <img src={arrowLeft} alt="" className="h-6 w-6" />
+        </button>
+        <h1 className="truncate text-2xl font-bold">{groupName}</h1>
+        <p className="mt-1 text-sm text-[#8a8f98]">{description}</p>
+      </header>
+
+      {/* Tabs in one row */}
+      <nav
+        aria-label="Group sections"
+        role="tablist"
+        className="mt-3 grid grid-cols-3 border-b border-[#2a2a2d] px-2"
+      >
+        {tabs.map((tab) => (
+          <button
+            key={tab}
+            type="button"
+            role="tab"
+            aria-selected={activeTab === tab}
+            onClick={() => setActiveTab(tab)}
+            className={`border-b-2 px-1 pb-3 pt-2 text-sm font-semibold capitalize transition-colors ${
+              activeTab === tab
+                ? "border-[#25d390] text-[#25d390]"
+                : "border-transparent text-[#8a8f98]"
+            }`}
+          >
+            {tab}
+          </button>
+        ))}
+      </nav>
+
+      <main className="groups-body-scroll min-h-0 flex-1 overflow-y-auto px-4 pb-5 pt-5">
+        {/* TRANSACTIONS */}
+        {activeTab === "transactions" && (
+          <section role="tabpanel" aria-label="Transactions">
+            <div className="mb-3 flex items-start justify-between">
+              <div>
+                <h2 className="text-lg font-semibold">Group activity</h2>
+                <p className="mt-0.5 text-sm text-[#8a8f98]">
+                  Recent shared expenses
+                </p>
+              </div>
+            </div>
+            <div className="overflow-hidden rounded-2xl border border-[#2a2a2d] bg-[#1c1c1e]">
+              {transactions.map((transaction, index) => (
+                <article
+                  key={transaction.title}
+                  className={`flex items-center gap-3 px-3.5 py-3 ${
+                    index > 0 ? "border-t border-[#2a2a2d]" : ""
+                  }`}
+                >
+                  <Avatar name={transaction.paidBy} />
+                  <div className="min-w-0 flex-1">
+                    <h3 className="truncate text-base font-medium">
+                      {transaction.title}
+                    </h3>
+                    <p className="mt-0.5 text-sm text-[#8a8f98]">
+                      {transaction.paidBy} paid · {transaction.date}
+                    </p>
+                  </div>
+                  <p className="shrink-0 text-base font-semibold">
+                    {transaction.amount}
+                  </p>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* SETTLEMENTS */}
+        {activeTab === "settlements" && (
+          <section role="tabpanel" aria-label="Settlements">
+            <div className="mb-3">
+              <h2 className="text-lg font-semibold">Settlements</h2>
+              <p className="mt-0.5 text-sm text-[#8a8f98]">
+                Payments made in this group
+              </p>
+            </div>
+            <div className="overflow-hidden rounded-2xl border border-[#2a2a2d] bg-[#1c1c1e]">
+              {settlements.map((settlement, index) => (
+                <article
+                  key={`${settlement.from}-${settlement.date}`}
+                  className={`flex items-center gap-3 px-3.5 py-3 ${
+                    index > 0 ? "border-t border-[#2a2a2d]" : ""
+                  }`}
+                >
+                  <Avatar name={settlement.from} />
+                  <div className="min-w-0 flex-1">
+                    <h3 className="text-base font-medium">
+                      {settlement.from}{" "}
+                      <span className="text-[#8a8f98]">paid</span>{" "}
+                      {settlement.to}
+                    </h3>
+                    <p className="mt-0.5 text-sm text-[#8a8f98]">
+                      {settlement.date}
+                    </p>
+                  </div>
+                  <p className="shrink-0 text-base font-semibold text-[#25d390]">
+                    {settlement.amount}
+                  </p>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* MEMBERS */}
+        {activeTab === "members" && (
+          <section role="tabpanel" aria-label="Members">
+            <div className="mb-3 flex items-start justify-between">
+              <div>
+                <h2 className="text-lg font-semibold">People in this group</h2>
+                <p className="mt-0.5 text-sm text-[#8a8f98]">
+                  Everyone sharing the expenses
+                </p>
+              </div>
+              <span className="whitespace-nowrap rounded-full bg-[#25d390]/10 px-3 py-1 text-xs text-[#25d390]">
+                {members.length} members
+              </span>
+            </div>
+
+            <div className="overflow-hidden rounded-2xl border border-[#2a2a2d] bg-[#1c1c1e]">
+              {members.map((member, index) => {
+                const name =
+                  typeof member === "string"
+                    ? member
+                    : member?.username || "Group member";
+                const isCurrentUser =
+                  currentUser &&
+                  (String(member?._id ?? member) === String(currentUser._id) ||
+                    name === currentUser.username);
+
+                return (
+                  <article
+                    key={member?._id ?? member ?? index}
+                    className={`flex items-center gap-3 px-3.5 py-3 ${
+                      index > 0 ? "border-t border-[#2a2a2d]" : ""
+                    }`}
+                  >
+                    <Avatar name={name} />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2">
+                        <h3 className="truncate text-base font-medium">
+                          {name}
+                        </h3>
+                        {isCurrentUser && (
+                          <span className="rounded-full border border-[#25d390] px-2 py-0.5 text-[11px] font-semibold leading-none text-[#25d390]">
+                            You
+                          </span>
+                        )}
+                      </div>
+                      <p className="mt-0.5 text-sm font-semibold text-[#1fb877]">
+                        settled up
+                      </p>
+                    </div>
+                  </article>
+                );
+              })}
+              {members.length === 0 && (
+                <p className="px-3 py-6 text-center text-sm text-[#8a8f98]">
+                  Group members will appear here.
+                </p>
+              )}
+            </div>
+
+            <button
+              type="button"
+              className="mt-4 h-12 w-full rounded-xl bg-[#25d390] text-base font-semibold text-black transition-colors hover:bg-[#20c997]"
+            >
+              Add member
+            </button>
+          </section>
+        )}
+      </main>
+
+      {activeTab === "transactions" && (
+        <button
+          type="button"
+          aria-label="Add transaction"
+          onClick={() => setShowTransactionForm(true)}
+          className="fixed bottom-20 right-4 flex h-16 w-16 items-center justify-center rounded-full bg-[rgb(37,211,144)] text-white shadow-lg"
+        >
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            className="h-7 w-7"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+          >
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+        </button>
+      )}
+
+      <Footer />
+    </div>
+  );
+}

@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { AddExpenseButton } from "../../components/AddExpenseButton";
 import { formatMoney } from "../../utils/formatMoney";
 import { GroupContainer } from "./GroupContainer";
 import axios from "axios";
@@ -82,7 +81,6 @@ useEffect(() => {
       </div>
 
       <div className="h-3"></div>
-      <AddExpenseButton />
     </div>
   );
 }

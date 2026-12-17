@@ -1,5 +1,4 @@
 import { useEffect } from "react";
-import { AddExpenseButton } from "../../components/AddExpenseButton";
 import { useState } from "react";
 
 export function HomeBody() {
@@ -25,7 +24,6 @@ export function HomeBody() {
   return (
     <div className="flex-1 relative pl-3 pr-3 text-amber-50">
       {message}
-      <AddExpenseButton />
     </div>
   );
 }
