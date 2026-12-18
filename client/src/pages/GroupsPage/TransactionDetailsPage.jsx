@@ -100,13 +100,12 @@ export function TransactionDetailsPage() {
       setIsDeleting(true);
       setDelErr(null);
 
-      const payload = { transactionId };
-      const { data } = await axios.post(
-        `${API_URL}/api/v1/transactions/${groupId}/delete-transaction`,
-        payload,
-        { withCredentials: true },
+      const { data } = await axios.delete(
+        `${API_URL}/api/v1/transactions/remove-transaction`,
+        { withCredentials: true, data: { transactionId }, },
       );
-      console.log("Created:", data);
+      console.log("deleted:", data);
+      navigate(`/groups/${groupId}`, { state: { group }, replace: true });
     } catch (err) {
       setDelErr(
         err.response?.data?.message ||

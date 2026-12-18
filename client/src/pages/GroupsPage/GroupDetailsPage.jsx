@@ -13,10 +13,7 @@ const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
 
 const tabs = ["transactions", "settlements", "members"];
 
-const settlements = [
-  { from: "Aarav", to: "Kunal", date: "Yesterday", amount: "₹ 600" },
-  { from: "Priya", to: "Kunal", date: "10 Jun", amount: "₹ 420" },
-];
+const settlements = [];
 
 export function GroupDetailsPage() {
   const navigate = useNavigate();
@@ -29,6 +26,8 @@ export function GroupDetailsPage() {
   const [transactions, setTransactions] = useState([]);
   const [isLoadingTnx, setIsLoadingTnx] = useState(true);
   const [tnxError, setTnxError] = useState(null);
+
+  const [refreshKey, setRefreshKey] = useState(0);
 
   //get transaction details
   const { groupId } = useParams();
@@ -76,7 +75,7 @@ export function GroupDetailsPage() {
     };
 
     fetchTransactions();
-  }, [groupId]);
+  }, [groupId, refreshKey]);
 
   const currentUser = user
     ? {
@@ -108,6 +107,7 @@ export function GroupDetailsPage() {
         members={members}
         currentUser={currentUser}
         onCancel={() => setShowTransactionForm(false)}
+        onSuccess={() => setRefreshKey((prev) => prev + 1)}
       />
     );
   } else {
