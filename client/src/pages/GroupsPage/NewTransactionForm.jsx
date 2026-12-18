@@ -25,7 +25,7 @@ export function NewTransactionForm({
     setSelectedMembers((prev) =>
       prev.includes(memberId)
         ? prev.filter((id) => id !== memberId)
-        : [...prev, memberId]
+        : [...prev, memberId],
     );
   }
 
@@ -58,17 +58,17 @@ export function NewTransactionForm({
       const { data } = await axios.post(
         `${API_URL}/api/v1/transactions/${groupId}/add-transaction`,
         payload,
-        { withCredentials: true }
+        { withCredentials: true },
       );
 
       console.log("Created:", data);
-      if (onSuccess) onSuccess();
+      onSuccess();
       onCancel();
     } catch (err) {
       setError(
         err.response?.data?.message ||
           err.message ||
-          "Failed to add transaction."
+          "Failed to add transaction.",
       );
     } finally {
       setIsSubmitting(false);

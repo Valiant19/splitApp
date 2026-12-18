@@ -27,7 +27,7 @@ export function GroupDetailsPage() {
   const [isLoadingTnx, setIsLoadingTnx] = useState(true);
   const [tnxError, setTnxError] = useState(null);
 
-  const [refreshKey, setRefreshKey] = useState(0);
+  const [refreshKey, setRefreshKey] = useState(false);
 
   //get transaction details
   const { groupId } = useParams();
@@ -107,7 +107,7 @@ export function GroupDetailsPage() {
         members={members}
         currentUser={currentUser}
         onCancel={() => setShowTransactionForm(false)}
-        onSuccess={() => setRefreshKey((prev) => prev + 1)}
+        onSuccess={() => setRefreshKey((prev) => !prev)}
       />
     );
   } else {
