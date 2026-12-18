@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import { Group } from "../models/group.model.js";
 import { Transaction } from "../models/transaction.model.js";
 
@@ -86,4 +87,29 @@ const addTransaction = async (req, res) => {
   }
 };
 
-export { addTransaction };
+const removeTransaction = async (req, res) => {
+  try {
+    const { transactionId } = req.body || "";
+
+    if (!transactionId || !mongoose.Types.ObjectId.isValid(transactionId)) {
+      return res
+        .status(400)
+        .json({ message: "Valid transaction ID is required." });
+    }
+
+    const deletedTransaction =
+      await Transaction.findByIdAndDelete(transactionId);
+
+    if (!deletedTransaction) {
+      return res.status(404).json({ message: "Transaction not found." });
+    }
+
+    return res.status(200).json({
+      message: "Transaction deleted successfully.",
+    });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+export { addTransaction, removeTransaction };
