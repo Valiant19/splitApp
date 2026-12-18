@@ -91,6 +91,32 @@ export function TransactionDetailsPage() {
   const payerName = getMemberName(payer);
   const splits = Array.isArray(transaction?.splits) ? transaction.splits : [];
 
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [delErr, setDelErr] = useState(null);
+
+  async function deleteHandler() {
+    try {
+      setIsDeleting(true);
+      setDelErr(null);
+
+      const payload = { transactionId };
+      const { data } = await axios.post(
+        `${API_URL}/api/v1/transactions/${groupId}/delete-transaction`,
+        payload,
+        { withCredentials: true },
+      );
+      console.log("Created:", data);
+    } catch (err) {
+      setDelErr(
+        err.response?.data?.message ||
+          err.message ||
+          "Failed to delete transaction.",
+      );
+    } finally {
+      setIsDeleting(false);
+    }
+  }
+
   return (
     <div className="flex h-dvh flex-col bg-black text-white">
       <header className="mx-auto flex w-full max-w-2xl items-center justify-between px-4 pb-4 pt-5">
@@ -114,6 +140,7 @@ export function TransactionDetailsPage() {
           </svg>
         </button>
         <img
+        onClick={deleteHandler}
           src={trashIcon}
           alt=""
           aria-hidden="true"
@@ -133,7 +160,7 @@ export function TransactionDetailsPage() {
             </div>
           ) : transaction ? (
             <>
-              <section className="relative overflow-hidden rounded-3xl border border-[#2a4038] bg-gradient-to-br from-[#153c2e] via-[#10241e] to-[#1b1b1e] px-5 py-7 text-center sm:px-8 sm:py-9">
+              <section className="relative overflow-hidden rounded-3xl border border-[#2a4038] bg-linear-to-br from-[#153c2e] via-[#10241e] to-[#1b1b1e] px-5 py-7 text-center sm:px-8 sm:py-9">
                 <div
                   aria-hidden="true"
                   className="absolute -right-10 -top-14 h-44 w-44 rounded-full bg-[#25d390]/10 blur-2xl"
@@ -187,8 +214,9 @@ export function TransactionDetailsPage() {
                   <div>
                     <h2 className="text-base font-semibold">Split details</h2>
                     <p className="mt-1 text-sm text-[#8a8f98]">
-                      {splits.length} {splits.length === 1 ? "person" : "people"}{" "}
-                      sharing this expense
+                      {splits.length}{" "}
+                      {splits.length === 1 ? "person" : "people"} sharing this
+                      expense
                     </p>
                   </div>
                   <span className="rounded-full border border-[#343438] px-2.5 py-1 text-xs text-[#b3b3bb]">
@@ -211,7 +239,10 @@ export function TransactionDetailsPage() {
                             index > 0 ? "border-t border-[#2a2a2d]" : ""
                           }`}
                         >
-                          <Avatar name={memberName} className="h-10 w-10 text-xs" />
+                          <Avatar
+                            name={memberName}
+                            className="h-10 w-10 text-xs"
+                          />
                           <div className="min-w-0 flex-1">
                             <p className="truncate text-sm font-medium">
                               {memberName}
@@ -238,7 +269,6 @@ export function TransactionDetailsPage() {
                   </p>
                 )}
               </section>
-
             </>
           ) : (
             <p className="py-16 text-center text-sm text-[#8a8f98]">

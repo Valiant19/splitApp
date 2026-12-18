@@ -183,7 +183,7 @@ export function GroupDetailsPage() {
                       to={`/groups/${groupId}/transactions/${transaction._id}`}
                       state={{ transaction, group }}
                       aria-label={`View details for ${transaction.description}`}
-                      className={`flex items-center gap-3 px-3.5 py-3 transition-colors hover:bg-white/[0.04] focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#25d390] ${
+                      className={`flex items-center gap-3 px-3.5 py-3 transition-colors hover:bg-white/4 focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#25d390] ${
                         index > 0 ? "border-t border-[#2a2a2d]" : ""
                       }`}
                     >
