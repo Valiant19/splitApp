@@ -7,6 +7,7 @@ import { NewTransactionForm } from "./NewTransactionForm";
 import arrowLeft from "../../assets/images/arrow-left.svg";
 import axios from "axios";
 import { convertPaiseToRupee } from "../../utils/formatMoney.js";
+import { Link } from "react-router-dom";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
 
@@ -49,16 +50,16 @@ export function GroupDetailsPage() {
         const txnList = (data?.transactions || []).map((txn) => ({
           ...txn,
           description: txn.description || "Untitled expense",
-          paidBy: txn.paidBy?.username || txn.paidBy || "Unknown",
+          paidByName: txn.paidBy?.username || txn.paidBy || "Unknown",
           date:
             txn.date ||
             new Date(txn.createdAt).toLocaleDateString("en-IN", {
               day: "numeric",
               month: "short",
             }),
-          totalAmount: txn.totalAmount
+          totalAmountDisplay: txn.totalAmount
             ? `₹ ${convertPaiseToRupee(txn.totalAmount)}`
-            : txn.totalAmount || "₹ 0",
+            : "₹ 0",
         }));
 
         setTransactions(txnList);
@@ -177,25 +178,31 @@ export function GroupDetailsPage() {
               ) : (
                 <div className="overflow-hidden rounded-2xl border border-[#2a2a2d] bg-[#1c1c1e]">
                   {transactions.map((transaction, index) => (
-                    <article
-                      key={transaction.description}
-                      className={`flex items-center gap-3 px-3.5 py-3 ${
+                    <Link
+                      key={transaction._id || `${transaction.description}-${index}`}
+                      to={`/groups/${groupId}/transactions/${transaction._id}`}
+                      state={{ transaction, group }}
+                      aria-label={`View details for ${transaction.description}`}
+                      className={`flex items-center gap-3 px-3.5 py-3 transition-colors hover:bg-white/[0.04] focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#25d390] ${
                         index > 0 ? "border-t border-[#2a2a2d]" : ""
                       }`}
                     >
-                      <Avatar name={transaction.paidBy} />
+                      <Avatar name={transaction.paidByName} />
                       <div className="min-w-0 flex-1">
                         <h3 className="truncate text-base font-medium">
                           {transaction.description}
                         </h3>
                         <p className="mt-0.5 text-sm text-[#8a8f98]">
-                          {transaction.paidBy} paid · {transaction.date}
+                          {transaction.paidByName} paid · {transaction.date}
                         </p>
                       </div>
                       <p className="shrink-0 text-base font-semibold">
-                        {transaction.totalAmount}
+                        {transaction.totalAmountDisplay}
                       </p>
-                    </article>
+                      <span className="text-xl text-[#77777f]" aria-hidden="true">
+                        ›
+                      </span>
+                    </Link>
                   ))}
                 </div>
               )}

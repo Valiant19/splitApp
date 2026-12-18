@@ -4,6 +4,7 @@ import { AccountPage } from "./pages/AccountPage/AccountPage";
 import { FriendsPage } from "./pages/FriendsPage/FriendsPage";
 import { GroupsPage } from "./pages/GroupsPage/GroupsPage";
 import { GroupDetailsPage } from "./pages/GroupsPage/GroupDetailsPage";
+import { TransactionDetailsPage } from "./pages/GroupsPage/TransactionDetailsPage";
 import { AddGroupPage } from "./pages/GroupsPage/AddGroupPage";
 import { AddExpenseForm } from "./components/AddExpenseForm";
 import { SignUpPage } from "./pages/Authentication/SignUpPage";
@@ -27,6 +28,10 @@ function App() {
       />
       <Route path="/groups" element={<GroupsPage netBalance={netBalance} />} />
       <Route path="/groups/:groupId" element={<GroupDetailsPage />} />
+      <Route
+        path="/groups/:groupId/transactions/:transactionId"
+        element={<TransactionDetailsPage />}
+      />
       <Route path="/add-group" element={<AddGroupPage />} />
       <Route path="/add-expense" element={<AddExpenseForm />} />
     </Routes>
