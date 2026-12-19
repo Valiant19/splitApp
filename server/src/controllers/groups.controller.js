@@ -139,4 +139,27 @@ const addMembers = async (req, res) => {
   }
 };
 
+const getSettlements = async (req, res) => {
+  try {
+    const {groupId} = req.params;
+    const {userId} = req.user?._id.toString();
+
+    if(!groupId){
+      return res.status(404).json({message: "couldn't find group"});
+    }
+
+
+    if (!settlementsList) {
+      return res.status(404).json({ message: "settlements couldn't be calculated" });
+    }
+
+    return res.status(200).json({
+      message: "Member added successfully",
+      setllementlist: settlementsList,
+    });
+  } catch (error) {
+    return res.status(500).json({ message: error.message });
+  }
+}
+
 export { addGroup, getGroups, getTransactions, removeMembers, addMembers };

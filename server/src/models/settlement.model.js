@@ -21,11 +21,15 @@ const settlementSchema = new Schema(
       type: Schema.Types.ObjectId,
       ref: "Group",
       default: null,
-    }
+    },
+    isSettled: {
+      type: Boolean,
+      default: false,
+    },
   },
   {
     timestamps: true,
-  }
+  },
 );
 
 export const Settlement = mongoose.model("Settlement", settlementSchema);
