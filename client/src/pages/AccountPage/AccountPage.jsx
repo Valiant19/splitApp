@@ -8,11 +8,48 @@ import axios from "axios";
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
 
 export function AccountPage() {
-  const { user, loading } = useContext(UserContext);
+  const { user, setUser, loading } = useContext(UserContext);
 
   const [showAddFriend, setShowAddFriend] = useState(false);
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
+  const [isEditingUsername, setIsEditingUsername] = useState(false);
+  const [username, setUsername] = useState("");
+  const [usernameError, setUsernameError] = useState("");
+  const [isSavingUsername, setIsSavingUsername] = useState(false);
+
+  const handleUsernameEdit = async () => {
+    if (!isEditingUsername) {
+      setUsername(user.username || "");
+      setUsernameError("");
+      setIsEditingUsername(true);
+      return;
+    }
+
+    const editedName = username.trim();
+    if (!editedName) {
+      setUsernameError("Username cannot be empty.");
+      return;
+    }
+
+    try {
+      setIsSavingUsername(true);
+      setUsernameError("");
+      await axios.post(
+        `${API_URL}/api/v1/users/edit-name`,
+        { editedName },
+        { withCredentials: true },
+      );
+      setUser((currentUser) => ({ ...currentUser, username: editedName }));
+      setIsEditingUsername(false);
+    } catch (err) {
+      setUsernameError(
+        err.response?.data?.message || "Could not update username.",
+      );
+    } finally {
+      setIsSavingUsername(false);
+    }
+  };
 
   const handleAddFriend = async () => {
     try {
@@ -40,16 +77,31 @@ export function AccountPage() {
       <main className="flex-1 px-4 py-6 text-white">
         <div className="flex items-center justify-between border-b border-[#46474b] py-4">
           <div>
-            <div className="text-lg">{user.username}</div>
+            {isEditingUsername ? (
+              <input
+                type="text"
+                value={username}
+                onChange={(event) => setUsername(event.target.value)}
+                aria-label="Username"
+                className="rounded-lg border border-[#46474b] bg-[#1b1a1d] px-3 py-2 text-white outline-none focus:border-[#25d390]"
+              />
+            ) : (
+              <div className="text-lg">{user.username}</div>
+            )}
             <div className="text-sm text-[#a1a1aa]">{user.email}</div>
           </div>
           <button
             type="button"
+            onClick={handleUsernameEdit}
+            disabled={isSavingUsername}
             className="rounded-xl border border-[#46474b] px-4 py-2"
           >
-            Edit
+            {isSavingUsername ? "Saving..." : isEditingUsername ? "Save" : "Edit"}
           </button>
         </div>
+        {usernameError && (
+          <p className="mt-2 text-sm text-[#e5484d]">{usernameError}</p>
+        )}
 
         <div className="flex flex-col gap-4 pt-6">
           <button
