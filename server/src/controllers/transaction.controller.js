@@ -2,6 +2,10 @@ import mongoose from "mongoose";
 import { Group } from "../models/group.model.js";
 import { Transaction } from "../models/transaction.model.js";
 
+function calSplit(){
+
+}
+
 const addTransaction = async (req, res) => {
   try {
     const { description, totalAmount, splitType, splits } = req.body;
@@ -89,7 +93,7 @@ const addTransaction = async (req, res) => {
 
 const removeTransaction = async (req, res) => {
   try {
-    const { transactionId } = req.body || "";
+    const { transactionId } = req.body || {};
 
     if (!transactionId || !mongoose.Types.ObjectId.isValid(transactionId)) {
       return res
@@ -104,11 +108,17 @@ const removeTransaction = async (req, res) => {
       return res.status(404).json({ message: "Transaction not found." });
     }
 
+    // remove the id from the group's transactions array
+    await Group.updateOne(
+      { transactions: transactionId },
+      { $pull: { transactions: transactionId } },
+    );
+
     return res.status(200).json({
       message: "Transaction deleted successfully.",
     });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    return res.status(500).json({ message: error.message });
   }
 };
 
