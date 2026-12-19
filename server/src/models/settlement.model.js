@@ -5,32 +5,23 @@ const settlementSchema = new Schema(
     fromUser: {
       type: Schema.Types.ObjectId,
       ref: "User",
-      required: true, // The person paying back money
+      required: true,
     },
     toUser: {
       type: Schema.Types.ObjectId,
       ref: "User",
-      required: true, // The person receiving money
+      required: true,
     },
     amount: {
       type: Number,
       required: true,
-      min: 1, // Store in paise/cents to match Expense.totalAmount
+      min: 1,
     },
     groupId: {
       type: Schema.Types.ObjectId,
       ref: "Group",
-      default: null, // Null if settling a 1-on-1 friend balance outside a group
-    },
-    note: {
-      type: String,
-      trim: true,
-      default: "",
-    },
-    settledAt: {
-      type: Date,
-      default: Date.now,
-    },
+      default: null,
+    }
   },
   {
     timestamps: true,
