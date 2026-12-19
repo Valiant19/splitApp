@@ -13,8 +13,6 @@ const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
 
 const tabs = ["transactions", "settlements", "members"];
 
-const settlements = [];
-
 export function GroupDetailsPage() {
   const navigate = useNavigate();
   const { state } = useLocation();
@@ -26,6 +24,9 @@ export function GroupDetailsPage() {
   const [transactions, setTransactions] = useState([]);
   const [isLoadingTnx, setIsLoadingTnx] = useState(true);
   const [tnxError, setTnxError] = useState(null);
+  const [settlements, setSettlements] = useState([]);
+  const [isLoadingSettlements, setIsLoadingSettlements] = useState(false);
+  const [settlementsError, setSettlementsError] = useState(null);
 
   const [refreshKey, setRefreshKey] = useState(false);
 
@@ -77,6 +78,38 @@ export function GroupDetailsPage() {
     fetchTransactions();
   }, [groupId, refreshKey]);
 
+  useEffect(() => {
+    if (!groupId || activeTab !== "settlements") {
+      return;
+    }
+
+    const fetchSettlements = async () => {
+      try {
+        setIsLoadingSettlements(true);
+        setSettlementsError(null);
+
+        const { data } = await axios.get(
+          `${API_URL}/api/v1/groups/${groupId}/get-settlements`,
+          { withCredentials: true },
+        );
+        setSettlements(
+          Array.isArray(data?.settlementsList) ? data.settlementsList : [],
+        );
+      } catch (err) {
+        setSettlements([]);
+        setSettlementsError(
+          err.response?.data?.message ||
+            err.message ||
+            "Could not load settlements.",
+        );
+      } finally {
+        setIsLoadingSettlements(false);
+      }
+    };
+
+    fetchSettlements();
+  }, [groupId, activeTab, refreshKey]);
+
   const currentUser = user
     ? {
         _id: user._id,
@@ -95,6 +128,19 @@ export function GroupDetailsPage() {
   ) {
     members.unshift(currentUser);
   }
+
+  const memberNames = new Map(
+    members.map((member) => {
+      const memberId = String(member?._id ?? member);
+      return [
+        memberId,
+        member?.username ||
+          (memberId === String(currentUser?._id)
+            ? currentUser.username
+            : "Group member"),
+      ];
+    }),
+  );
 
   const groupName = group?.name || "Group";
   const description =
@@ -218,31 +264,49 @@ export function GroupDetailsPage() {
                   Payments made in this group
                 </p>
               </div>
-              <div className="overflow-hidden rounded-2xl border border-[#2a2a2d] bg-[#1c1c1e]">
-                {settlements.map((settlement, index) => (
+              {isLoadingSettlements ? (
+                <p className="py-6 text-center text-sm text-[#8a8f98]">
+                  Loading settlements...
+                </p>
+              ) : settlementsError ? (
+                <p className="py-6 text-center text-sm text-red-400">
+                  {settlementsError}
+                </p>
+              ) : settlements.length === 0 ? (
+                <p className="py-6 text-center text-sm text-[#8a8f98]">
+                  No settlements needed.
+                </p>
+              ) : (
+                <div className="overflow-hidden rounded-2xl border border-[#2a2a2d] bg-[#1c1c1e]">
+                  {settlements.map((settlement, index) => {
+                    const fromName =
+                      memberNames.get(String(settlement.from)) || "Group member";
+                    const toName =
+                      memberNames.get(String(settlement.to)) || "Group member";
+
+                    return (
                   <article
-                    key={`${settlement.from}-${settlement.date}`}
+                    key={`${settlement.from}-${settlement.to}`}
                     className={`flex items-center gap-3 px-3.5 py-3 ${
                       index > 0 ? "border-t border-[#2a2a2d]" : ""
                     }`}
                   >
-                    <Avatar name={settlement.from} />
+                    <Avatar name={fromName} />
                     <div className="min-w-0 flex-1">
                       <h3 className="text-base font-medium">
-                        {settlement.from}{" "}
-                        <span className="text-[#8a8f98]">paid</span>{" "}
-                        {settlement.to}
+                        {fromName}{" "}
+                        <span className="text-[#8a8f98]">pays</span>{" "}
+                        {toName}
                       </h3>
-                      <p className="mt-0.5 text-sm text-[#8a8f98]">
-                        {settlement.date}
-                      </p>
                     </div>
                     <p className="shrink-0 text-base font-semibold text-[#25d390]">
-                      {settlement.totalAmount}
+                      ₹ {convertPaiseToRupee(settlement.amount)}
                     </p>
                   </article>
-                ))}
-              </div>
+                    );
+                  })}
+                </div>
+              )}
             </section>
           )}
 
