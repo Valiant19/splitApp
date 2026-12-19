@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import { User } from "../models/user.model.js";
 import { Group } from "../models/group.model.js";
+import { Transaction } from "../models/transaction.model.js";
 
 const addGroup = async (req, res) => {
   try {
@@ -75,16 +76,14 @@ const getTransactions = async (req, res) => {
 
 //get settlements
 
-
 const removeMembers = async (req, res) => {
-  try {//also check if this member is settled
+  try {
+    //also check if this member is settled
     const { groupId } = req.params;
     const { userId } = req.body;
 
-    const group = await Group.findById(
-      groupId,
-    );
-    if(userId === group.createdBy.toString()){
+    const group = await Group.findById(groupId);
+    if (userId === group.createdBy.toString()) {
       return res.status(403).json({ message: "creator cant be deleted" });
     }
 
@@ -112,11 +111,9 @@ const addMembers = async (req, res) => {
     const { groupId } = req.params;
     const { userId } = req.body;
 
-    const group = await Group.findById(
-      groupId,
-    );
+    const group = await Group.findById(groupId);
     const isMember = group.members.some((memberId) => memberId.equals(userId));
-    if(isMember){
+    if (isMember) {
       return res.status(403).json({ message: "already in group" });
     }
 
@@ -141,25 +138,109 @@ const addMembers = async (req, res) => {
 
 const getSettlements = async (req, res) => {
   try {
-    const {groupId} = req.params;
-    const {userId} = req.user?._id.toString();
-
-    if(!groupId){
-      return res.status(404).json({message: "couldn't find group"});
+    const { groupId } = req.params;
+    const userId = req.user?._id.toString();
+    if (!groupId || !userId) {
+      return res.status(404).json({ message: "not enough information" });
     }
 
+    const group = await Group.findById(groupId).populate("transactions");
+    if (!group) {
+      return res.status(404).json({ message: "Group not found" });
+    }
 
-    if (!settlementsList) {
-      return res.status(404).json({ message: "settlements couldn't be calculated" });
+    const members = group.members.map((id) => id.toString());
+    const transactions = group.transactions;
+
+    //logic start
+    const balanceMap = new Map(members.map((id) => [id, 0]));
+
+    for (const txn of transactions) {
+      if (!txn) continue;
+
+      const userPaid = txn.paidBy.toString();
+      if (balanceMap.has(userPaid)) {
+        balanceMap.set(userPaid, balanceMap.get(userPaid) - txn.totalAmount);
+      }
+
+      for (const split of txn.splits) {
+        const user = split.user.toString();
+        const amount = split.amountOwed;
+        if (balanceMap.has(user)) {
+          balanceMap.set(user, balanceMap.get(user) + amount);
+        }
+      }
+    }
+
+    let netBalanceChecker = 0;
+    for (const value of balanceMap.values()) {
+      netBalanceChecker += value;
+    }
+    if (Math.abs(netBalanceChecker) > 1) {
+      return res.status(400).json({ message: "redo transactions" });
+    }
+
+    const creditors = [];
+    const debitors = [];
+
+    for (const [key, value] of balanceMap) {
+      if (value > 1) {
+        //debitors
+        debitors.push({ user: key, amount: Math.abs(value) });
+      } else if (value < -1) {
+        //creditors
+        creditors.push({ user: key, amount: Math.abs(value) });
+      }
+    }
+    creditors.sort((a, b) => a.amount - b.amount);
+    debitors.sort((a, b) => a.amount - b.amount);
+
+    const settlementsList = [];
+    while (creditors.length > 0 && debitors.length > 0) {
+      const topCreditor = creditors[creditors.length - 1];
+      const topDebitor = debitors[debitors.length - 1];
+
+      if (Math.abs(topCreditor.amount - topDebitor.amount) < 1) {
+        settlementsList.push({
+          from: topDebitor.user,
+          to: topCreditor.user,
+          amount: topCreditor.amount,
+        });
+        creditors.pop();
+        debitors.pop();
+      } else if (topCreditor.amount > topDebitor.amount) {
+        settlementsList.push({
+          from: topDebitor.user,
+          to: topCreditor.user,
+          amount: topDebitor.amount,
+        });
+        topCreditor.amount -=topDebitor.amount;
+        debitors.pop();
+      }else{
+        settlementsList.push({
+          from: topDebitor.user,
+          to: topCreditor.user,
+          amount: topCreditor.amount,
+        });
+        topDebitor.amount -=topCreditor.amount;
+        creditors.pop();
+      }
     }
 
     return res.status(200).json({
-      message: "Member added successfully",
-      setllementlist: settlementsList,
+      message: "Settlements calculated successfully",
+      settlementsList,
     });
   } catch (error) {
     return res.status(500).json({ message: error.message });
   }
-}
+};
 
-export { addGroup, getGroups, getTransactions, removeMembers, addMembers };
+export {
+  addGroup,
+  getGroups,
+  getTransactions,
+  removeMembers,
+  addMembers,
+  getSettlements,
+};

@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { verifyAuth } from "../middleware/auth.middleware.js";
-import { addGroup, addMembers, getGroups, getTransactions, removeMembers } from "../controllers/groups.controller.js";
+import { addGroup, addMembers, getGroups, getTransactions, removeMembers, getSettlements } from "../controllers/groups.controller.js";
 
 const router = Router();
 
@@ -10,5 +10,6 @@ router.get("/:groupId/get-transactions", verifyAuth, getTransactions);
 //will be reactivated after setllements
 // router.post("/:groupId/remove-member", verifyAuth, removeMembers);
 router.post("/:groupId/add-member", verifyAuth, addMembers);
+router.get("/:groupId/get-settlements", verifyAuth, getSettlements);
 
 export default router;
