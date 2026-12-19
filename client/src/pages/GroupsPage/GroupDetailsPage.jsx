@@ -308,12 +308,34 @@ export function GroupDetailsPage() {
                 )}
               </div>
 
-              <button
-                type="button"
-                className="mt-4 h-12 w-full rounded-xl bg-[#25d390] text-base font-semibold text-black transition-colors hover:bg-[#20c997]"
-              >
-                Add member
-              </button>
+              <div className="mt-4 flex gap-2">
+                <input
+                  type="text"
+                  placeholder="Username"
+                  aria-label="Username to add"
+                  className="h-12 min-w-0 flex-1 rounded-xl border border-[#46474b] bg-[#1c1c1e] px-4 text-white outline-none placeholder:text-[#77777f] focus:border-[#25d390]"
+                />
+                <button
+                  type="button"
+                  className="h-12 w-24 shrink-0 rounded-xl bg-[#25d390] text-sm font-semibold text-black transition-colors hover:bg-[#20c997]"
+                >
+                  Add
+                </button>
+              </div>
+              <div className="mt-4 flex gap-2">
+                <input
+                  type="text"
+                  placeholder="Username"
+                  aria-label="Username to add"
+                  className="h-12 min-w-0 flex-1 rounded-xl border border-[#46474b] bg-[#1c1c1e] px-4 text-white outline-none placeholder:text-[#77777f] focus:border-[#d32525]"
+                />
+                <button
+                  type="button"
+                  className="h-12 w-24 shrink-0 rounded-xl bg-[#ff3e3e] text-sm font-semibold text-white transition-colors hover:bg-[#d32525]"
+                >
+                  Remove
+                </button>
+              </div>
             </section>
           )}
         </main>
