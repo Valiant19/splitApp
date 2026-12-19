@@ -65,4 +65,29 @@ const getFriends = async (req, res) => {
     return res.status(500).json({ message: error.message });
   }
 };
-export { addFriend, getFriends };
+
+const editName = async (req, res) => {
+  try {
+    const {editedName} = req.body;
+    const currentUserId = req.user._id.toString();
+
+    if (!editedName || editedName.trim() === "") {
+      return res.status(400).json({ message: "Name cannot be empty" });
+    }
+
+    const updatedUser = await User.findByIdAndUpdate(
+      currentUserId,
+      { username: editedName.trim() },
+    );
+
+    if (!updatedUser) {
+      return res.status(404).json({ message: "User not found" });
+    }
+    
+    res.status(200).json({ message: "edited successfully." });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+export { addFriend, getFriends, editName };
