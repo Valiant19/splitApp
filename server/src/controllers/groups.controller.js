@@ -77,7 +77,7 @@ const getTransactions = async (req, res) => {
 
 
 const removeMembers = async (req, res) => {
-  try {
+  try {//also check if this member is settled
     const { groupId } = req.params;
     const { userId } = req.body;
 
