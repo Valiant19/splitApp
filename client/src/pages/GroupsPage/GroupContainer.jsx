@@ -17,7 +17,15 @@ export function GroupContainer({ group }) {
       <div className="ml-3 text-white">
         <div className="text-2xl font-medium">{group.name}</div>
         <div>
-          <div>{group.isSettled ? "settled" : "not settled"}</div>
+          <div
+            className={
+              group.isSettled
+                ? "text-[#25d390]"
+                : "text-red-400"
+            }
+          >
+            {group.isSettled ? "settled" : "not settled"}
+          </div>
         </div>
       </div>
       <span className="ml-auto pr-2 text-2xl text-[#7b7d83]" aria-hidden="true">
