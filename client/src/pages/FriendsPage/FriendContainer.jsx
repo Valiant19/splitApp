@@ -1,5 +1,4 @@
 import { Avatar } from "../../components/Avatar";
-import { formatMoney } from "../../utils/formatMoney";
 
 export function FriendContainer({ friend }) {
   return (
@@ -9,9 +8,7 @@ export function FriendContainer({ friend }) {
       <div className="ml-3">
         <div className="text-[18px] text-white">{friend.name}</div>
         <div className="text-[#16ac72] font-medium">
-          {friend.balance > 0 && `owes you ₹${formatMoney(friend.balance)}`}
-          {friend.balance === 0 && "settled up"}
-          {friend.balance < 0 && `you'll pay ₹${formatMoney(friend.balance)}`}
+          {friend.email}
         </div>
       </div>
     </div>
