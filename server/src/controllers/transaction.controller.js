@@ -2,10 +2,6 @@ import mongoose from "mongoose";
 import { Group } from "../models/group.model.js";
 import { Transaction } from "../models/transaction.model.js";
 
-function calSplit(){
-
-}
-
 const addTransaction = async (req, res) => {
   try {
     const { description, totalAmount, splitType, splits } = req.body;
@@ -122,4 +118,83 @@ const removeTransaction = async (req, res) => {
   }
 };
 
-export { addTransaction, removeTransaction };
+// Turns a valid ObjectId (or ObjectId-like value) into a string, otherwise null
+const toIdString = (value) =>
+  mongoose.isValidObjectId(value)
+    ? new mongoose.Types.ObjectId(value).toString()
+    : null;
+
+const addSettlement = async (req, res) => {
+  try {
+    const { totalAmount, paidBy, paidTo } = req.body;
+    const { groupId } = req.params;
+    const currentUserId = req.user._id.toString();
+    const payerId = toIdString(paidBy);
+    const receiverId = toIdString(paidTo);
+
+    // 1. Validate input
+    if (!mongoose.isValidObjectId(groupId) || !payerId || !receiverId) {
+      return res
+        .status(400)
+        .json({ message: "Valid group, payer, and receiver are required" });
+    }
+
+    if (!Number.isInteger(totalAmount) || totalAmount < 1) {
+      return res
+        .status(400)
+        .json({ message: "totalAmount must be a whole number in paise" });
+    }
+
+    if (payerId === receiverId) {
+      return res
+        .status(400)
+        .json({ message: "Payer and receiver cannot be the same user" });
+    }
+
+    // 2. Check the group and the people involved
+    const group = await Group.findOne({ _id: groupId, members: currentUserId });
+    if (!group) {
+      return res
+        .status(404)
+        .json({ message: "Group not found or you are not a member" });
+    }
+
+    const isMember = (userId) =>
+      group.members.some((memberId) => memberId.toString() === userId);
+
+    if (!isMember(payerId) || !isMember(receiverId)) {
+      return res
+        .status(400)
+        .json({ message: "Payer and receiver must be group members" });
+    }
+
+    if (currentUserId !== payerId && currentUserId !== receiverId) {
+      return res
+        .status(403)
+        .json({ message: "Only a settlement participant can mark it settled" });
+    }
+
+    // 3. Save the settlement (100% owed by the receiver)
+    const transaction = await Transaction.create({
+      description: "Settlement",
+      totalAmount,
+      paidBy: payerId,
+      groupId,
+      splitType: "EQUAL",
+      splits: [{ user: receiverId, amountOwed: totalAmount }],
+    });
+
+    await Group.findByIdAndUpdate(groupId, {
+      $addToSet: { transactions: transaction._id },
+    });
+
+    return res.status(201).json({
+      message: "Settlement added successfully",
+      transaction,
+    });
+  } catch (error) {
+    return res.status(500).json({ message: error.message });
+  }
+};
+
+export { addTransaction, removeTransaction, addSettlement };
