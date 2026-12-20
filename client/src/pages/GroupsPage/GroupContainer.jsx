@@ -18,10 +18,7 @@ export function GroupContainer({ group }) {
       <div className="ml-3 text-white">
         <div className="text-2xl font-medium">{group.name}</div>
         <div>
-          {group.balance > 0 && `owes you ₹${formatMoney(group.balance)}`}
-          {group.balance === 0 && "settled up"}
-          {group.balance < 0 &&
-            `you'll pay ₹${formatMoney(Math.abs(group.balance))}`}
+          <div>{group.isSettled ? "settled" : "not settled"}</div>
         </div>
       </div>
       <span className="ml-auto pr-2 text-2xl text-[#7b7d83]" aria-hidden="true">

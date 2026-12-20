@@ -34,10 +34,36 @@ const addGroup = async (req, res) => {
 const getGroups = async (req, res) => {
   try {
     const currentUser = req.user._id;
+    const userId = currentUser.toString();
+
     const groups = await Group.find({ members: currentUser })
       .populate("members", "username")
+      .populate("transactions", "paidBy totalAmount splits")
       .sort({ createdAt: -1 });
-    return res.status(200).json({ groups });
+
+    const groupsWithStatus = groups.map((group) => {
+      let balance = 0; // in paise
+
+      group.transactions.forEach((transaction) => {
+        // money you paid
+        if (transaction.paidBy.toString() === userId) {
+          balance += transaction.totalAmount;
+        }
+
+        // money you owe
+        transaction.splits.forEach((split) => {
+          if (split.user.toString() === userId) {
+            balance -= split.amountOwed;
+          }
+        });
+      });
+
+      // send isSettled, but not the full transactions list
+      const { transactions, ...groupData } = group.toObject();
+      return { ...groupData, isSettled: balance === 0 };
+    });
+
+    return res.status(200).json({ groups: groupsWithStatus });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
