@@ -13,7 +13,7 @@ export function EachTransaction({ transaction, index, groupId, group }) {
           : "hover:bg-white/4"
       } ${index > 0 ? "border-t border-[#2a2a2d]" : ""}`}
     >
-      <Avatar name={transaction.paidByName} />
+      <Avatar name={transaction.description} />
       <div className="min-w-0 flex-1">
         <h3 className="truncate text-base font-medium">
           {transaction.description}
