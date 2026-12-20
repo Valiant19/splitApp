@@ -6,7 +6,6 @@ import { GroupsPage } from "./pages/GroupsPage/GroupsPage";
 import { GroupDetailsPage } from "./pages/GroupsPage/GroupDetailsPage";
 import { TransactionDetailsPage } from "./pages/GroupsPage/TransactionDetailsPage";
 import { AddGroupPage } from "./pages/GroupsPage/AddGroupPage";
-import { AddExpenseForm } from "./components/AddExpenseForm";
 import { SignUpPage } from "./pages/Authentication/SignUpPage";
 import { LogInPage } from "./pages/Authentication/LogInPage";
 import { IsVerified } from "./pages/Authentication/IsVerifiedPage";
@@ -33,7 +32,6 @@ function App() {
         element={<TransactionDetailsPage />}
       />
       <Route path="/add-group" element={<AddGroupPage />} />
-      <Route path="/add-expense" element={<AddExpenseForm />} />
     </Routes>
   );
 }
