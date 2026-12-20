@@ -11,6 +11,7 @@ export function AccountPage() {
   const { user, setUser, loading } = useContext(UserContext);
 
   const [showAddFriend, setShowAddFriend] = useState(false);
+  const [showRemoveFriend, setShowRemoveFriend] = useState(false);
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [isEditingUsername, setIsEditingUsername] = useState(false);
@@ -68,6 +69,24 @@ export function AccountPage() {
     }
   };
 
+  //more changes left to make
+  const handleRemoveFriend = async () => {
+    try {
+      setMessage("");
+
+      await axios.post(
+        `${API_URL}/api/v1/users/remove-friend`,
+        { email },
+        { withCredentials: true },
+      );
+
+      setMessage("Friend removed!");
+      setEmail("");
+    } catch (err) {
+      setMessage(err.response?.data?.message || "Something went wrong");
+    }
+  };
+
   if (loading) return <p>Loading...</p>;
   if (!user) return <Navigate to="/login" />;
 
@@ -96,7 +115,11 @@ export function AccountPage() {
             disabled={isSavingUsername}
             className="rounded-xl border border-[#46474b] px-4 py-2"
           >
-            {isSavingUsername ? "Saving..." : isEditingUsername ? "Save" : "Edit"}
+            {isSavingUsername
+              ? "Saving..."
+              : isEditingUsername
+                ? "Save"
+                : "Edit"}
           </button>
         </div>
         {usernameError && (
@@ -128,6 +151,35 @@ export function AccountPage() {
                   className="rounded-lg bg-green-600 px-4 text-white"
                 >
                   Add
+                </button>
+              </div>
+              {message && <p className="text-center">{message}</p>}
+            </div>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setShowRemoveFriend(!showRemoveFriend)}
+            className="h-12 rounded-2xl bg-[rgb(255,54,54)] text-white"
+          >
+            Remove Friends
+          </button>
+          {showRemoveFriend && (
+            <div className="flex flex-col gap-2">
+              <div className="flex gap-2">
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="Friend's email"
+                  className="flex-1 rounded-lg bg-[#1b1a1d] border border-[#46474b] p-2 text-white"
+                />
+                <button
+                  type="button"
+                  onClick={handleRemoveFriend}
+                  className="rounded-lg bg-red-600 px-4 text-white"
+                >
+                  Remove
                 </button>
               </div>
               {message && <p className="text-center">{message}</p>}
