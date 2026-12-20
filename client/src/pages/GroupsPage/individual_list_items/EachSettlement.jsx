@@ -1,6 +1,6 @@
-import { Avatar } from "../../components/Avatar";
-import chevronDown from "../../assets/images/chevron-down.svg";
-import { convertPaiseToRupee } from "../../utils/formatMoney.js";
+import { Avatar } from "../../../components/Avatar.jsx";
+import chevronDown from "../../../assets/images/chevron-down.svg";
+import { convertPaiseToRupee } from "../../../utils/formatMoney.js";
 
 export function EachSettlement({
   settlement,
@@ -23,9 +23,7 @@ export function EachSettlement({
       <button
         type="button"
         aria-expanded={isExpanded}
-        onClick={() =>
-          setExpandedSettlement(isExpanded ? null : settlementKey)
-        }
+        onClick={() => setExpandedSettlement(isExpanded ? null : settlementKey)}
         className="flex w-full items-center gap-3 px-3.5 py-3 text-left transition-colors hover:bg-white/4 focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#25d390]"
       >
         <Avatar name={fromName} />

@@ -1,4 +1,4 @@
-import { EachSettlement } from "./EachSettlement";
+import { EachSettlement } from "../individual_list_items/EachSettlement";
 
 export function SettlementsTab({
   settlements,

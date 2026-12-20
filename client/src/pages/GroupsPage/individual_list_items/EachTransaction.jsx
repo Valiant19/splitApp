@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Avatar } from "../../components/Avatar";
+import { Avatar } from "../../../components/Avatar";
 
 export function EachTransaction({ transaction, index, groupId, group }) {
   return (

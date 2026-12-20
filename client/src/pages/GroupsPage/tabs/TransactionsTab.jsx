@@ -1,4 +1,4 @@
-import { EachTransaction } from "./EachTransaction";
+import { EachTransaction } from "../individual_list_items/EachTransaction";
 
 export function TransactionsTab({
   transactions,

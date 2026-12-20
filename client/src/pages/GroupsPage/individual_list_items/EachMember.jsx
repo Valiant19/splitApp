@@ -1,4 +1,4 @@
-import { Avatar } from "../../components/Avatar";
+import { Avatar } from "../../../components/Avatar";
 
 export function EachMember({ member, index, currentUser }) {
   const name =

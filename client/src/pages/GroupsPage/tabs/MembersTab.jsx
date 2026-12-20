@@ -1,4 +1,4 @@
-import { EachMember } from "./EachMember";
+import { EachMember } from "../individual_list_items/EachMember";
 
 export function MembersTab({ members, currentUser }) {
   return (
