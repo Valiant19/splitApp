@@ -176,7 +176,7 @@ const addSettlement = async (req, res) => {
 
     // 3. Save the settlement (100% owed by the receiver)
     const transaction = await Transaction.create({
-      description: "Settlement",
+      description: "code:settlement",
       totalAmount,
       paidBy: payerId,
       groupId,
