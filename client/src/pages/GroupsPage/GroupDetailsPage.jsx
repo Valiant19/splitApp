@@ -53,7 +53,11 @@ export function GroupDetailsPage() {
 
         const txnList = (data?.transactions || []).map((txn) => ({
           ...txn,
-          description: txn.description || "Untitled expense",
+          isSettlement: txn.description === "code:settlement",
+          description:
+            txn.description === "code:settlement"
+              ? "Settlement"
+              : txn.description || "Untitled expense",
           paidByName: txn.paidBy?.username || txn.paidBy || "Unknown",
           date:
             txn.date ||
@@ -259,9 +263,11 @@ export function GroupDetailsPage() {
                       to={`/groups/${groupId}/transactions/${transaction._id}`}
                       state={{ transaction, group }}
                       aria-label={`View details for ${transaction.description}`}
-                      className={`flex items-center gap-3 px-3.5 py-3 transition-colors hover:bg-white/4 focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#25d390] ${
-                        index > 0 ? "border-t border-[#2a2a2d]" : ""
-                      }`}
+                      className={`flex items-center gap-3 px-3.5 py-3 transition-colors focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#25d390] ${
+                        transaction.isSettlement
+                          ? "border-l-2 border-l-[#25d390] bg-[#25d390]/10 hover:bg-[#25d390]/15"
+                          : "hover:bg-white/4"
+                      } ${index > 0 ? "border-t border-[#2a2a2d]" : ""}`}
                     >
                       <Avatar name={transaction.paidByName} />
                       <div className="min-w-0 flex-1">

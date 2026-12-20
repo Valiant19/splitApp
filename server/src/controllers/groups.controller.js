@@ -81,7 +81,6 @@ const getTransactions = async (req, res) => {
       members: currentUser,
     }).populate({
       path: "transactions",
-      match: { description: { $ne: "code:settlement" } },
       options: { sort: { createdAt: -1 } },
       populate: [
         { path: "paidBy", select: "username" },

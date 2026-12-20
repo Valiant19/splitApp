@@ -1,5 +1,4 @@
 import tripIcon from "../../assets/images/trip-icon.svg";
-import { formatMoney } from "../../utils/formatMoney";
 import { Link } from "react-router-dom";
 
 export function GroupContainer({ group }) {
