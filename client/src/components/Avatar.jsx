@@ -17,9 +17,16 @@ function getInitials(name) {
 }
 
 function getAvatarColor(name) {
-  const firstCharacter =
-    typeof name === "string" ? name.trim().charCodeAt(0) || 0 : 0;
-  return avatarColors[firstCharacter % avatarColors.length];
+  const text = typeof name === "string" ? name.trim().toLowerCase() : "";
+  const letterNumber = text.charCodeAt(0) - 97; // a = 0, b = 1, c = 2 ...
+
+  // Not a letter a-z (number, symbol, empty name) -> use the first color
+  if (!(letterNumber >= 0 && letterNumber < 26)) {
+    return avatarColors[0];
+  }
+
+  const group = Math.floor(letterNumber / 2); // a,b = 0 | c,d = 1 | e,f = 2 ...
+  return avatarColors[group % avatarColors.length];
 }
 
 export function Avatar({ name, className = "h-11 w-11 text-sm" }) {
