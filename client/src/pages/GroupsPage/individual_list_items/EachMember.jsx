@@ -1,6 +1,15 @@
 import { Avatar } from "../../../components/Avatar";
+import { convertPaiseToRupee } from "../../../utils/formatMoney.js";
 
-export function EachMember({ member, index, currentUser }) {
+export function EachMember({
+  member,
+  index,
+  currentUser,
+  email,
+  netBalance,
+  isLoadingSettlements,
+  settlementsError,
+}) {
   const name =
     typeof member === "string" ? member : member?.username || "Group member";
   const isCurrentUser =
@@ -24,8 +33,29 @@ export function EachMember({ member, index, currentUser }) {
             </span>
           )}
         </div>
-        <p className="mt-0.5 text-sm font-semibold text-[#1fb877]">
-          settled up
+        {email && !isCurrentUser && (
+          <p className="mt-0.5 truncate text-xs text-[#8a8f98]">{email}</p>
+        )}
+        <p
+          className={`mt-0.5 text-sm font-semibold ${
+            isLoadingSettlements || settlementsError
+              ? "text-[#8a8f98]"
+              : netBalance > 1
+                ? "text-[#1fb877]"
+                : netBalance < -1
+                  ? "text-[#ff6b6b]"
+                  : "text-[#8a8f98]"
+          }`}
+        >
+          {isLoadingSettlements
+            ? "Loading balance..."
+            : settlementsError
+              ? "Balance unavailable"
+              : netBalance > 1
+                ? `gets back ₹ ${convertPaiseToRupee(netBalance)}`
+                : netBalance < -1
+                  ? `owes ₹ ${convertPaiseToRupee(Math.abs(netBalance))}`
+                  : "settled up"}
         </p>
       </div>
     </article>

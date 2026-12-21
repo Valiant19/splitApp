@@ -37,7 +37,7 @@ const getGroups = async (req, res) => {
     const userId = currentUser.toString();
 
     const groups = await Group.find({ members: currentUser })
-      .populate("members", "username")
+      .populate("members", "username email")
       .populate("transactions", "paidBy totalAmount splits")
       .sort({ createdAt: -1 });
 

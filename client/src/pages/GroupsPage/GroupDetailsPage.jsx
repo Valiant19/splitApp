@@ -26,7 +26,7 @@ export function GroupDetailsPage() {
   const [isLoadingTnx, setIsLoadingTnx] = useState(true);
   const [tnxError, setTnxError] = useState(null);
   const [settlements, setSettlements] = useState([]);
-  const [isLoadingSettlements, setIsLoadingSettlements] = useState(false);
+  const [isLoadingSettlements, setIsLoadingSettlements] = useState(true);
   const [settlementsError, setSettlementsError] = useState(null);
   const [expandedSettlement, setExpandedSettlement] = useState(null);
   const [settlingKey, setSettlingKey] = useState(null);
@@ -87,7 +87,7 @@ export function GroupDetailsPage() {
   }, [groupId, refreshKey]);
 
   useEffect(() => {
-    if (!groupId || activeTab !== "settlements") {
+    if (!groupId) {
       return;
     }
 
@@ -116,7 +116,7 @@ export function GroupDetailsPage() {
     };
 
     fetchSettlements();
-  }, [groupId, activeTab, refreshKey]);
+  }, [groupId, refreshKey]);
 
   const markSettlementSettled = async (settlement, settlementKey) => {
     try {
@@ -148,6 +148,7 @@ export function GroupDetailsPage() {
     ? {
         _id: user._id,
         username: user.username || "You",
+        email: user.email || "",
       }
     : null;
   const members = Array.isArray(group?.members) ? [...group.members] : [];
@@ -257,7 +258,13 @@ export function GroupDetailsPage() {
           )}
 
           {activeTab === "members" && (
-            <MembersTab members={members} currentUser={currentUser} />
+            <MembersTab
+              members={members}
+              currentUser={currentUser}
+              settlements={settlements}
+              isLoadingSettlements={isLoadingSettlements}
+              settlementsError={settlementsError}
+            />
           )}
         </main>
 
