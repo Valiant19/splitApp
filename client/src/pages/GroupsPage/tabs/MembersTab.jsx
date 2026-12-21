@@ -11,6 +11,7 @@ export function MembersTab({
   settlements = [],
   isLoadingSettlements,
   settlementsError,
+  hasLoadedSettlements,
   isLoadingMembers,
   membersError,
   onMemberRemoved,
@@ -200,6 +201,7 @@ export function MembersTab({
             netBalance={netBalances[index].netBalance}
             isLoadingSettlements={isLoadingSettlements}
             settlementsError={settlementsError}
+            hasLoadedSettlements={hasLoadedSettlements}
           />
         ))}
         {!isLoadingMembers && !membersError && members.length === 0 && (

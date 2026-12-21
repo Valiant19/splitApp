@@ -63,7 +63,8 @@ export function GroupDetailsPage() {
   const [tnxError, setTnxError] = useState(null);
 
   const [settlements, setSettlements] = useState([]);
-  const [isLoadingSettlements, setIsLoadingSettlements] = useState(true);
+  const [settlementsGroupId, setSettlementsGroupId] = useState(null);
+  const [isLoadingSettlements, setIsLoadingSettlements] = useState(false);
   const [settlementsError, setSettlementsError] = useState(null);
   const [expandedSettlement, setExpandedSettlement] = useState(null);
   const [settlingKey, setSettlingKey] = useState(null);
@@ -73,7 +74,7 @@ export function GroupDetailsPage() {
 
   // Load transactions
   useEffect(() => {
-    if (!groupId) return;
+    if (!groupId || activeTab !== "transactions") return;
 
     const fetchTransactions = async () => {
       try {
@@ -94,13 +95,15 @@ export function GroupDetailsPage() {
     };
 
     fetchTransactions();
-  }, [groupId, refreshKey]);
+  }, [groupId, activeTab, refreshKey]);
 
   useEffect(() => {
     if (
       !groupId ||
       membersGroupId === groupId ||
-      (activeTab !== "members" && !showTransactionForm)
+      (activeTab !== "members" &&
+        activeTab !== "settlements" &&
+        !showTransactionForm)
     ) {
       return;
     }
@@ -137,12 +140,18 @@ export function GroupDetailsPage() {
 
   // Load settlements
   useEffect(() => {
-    if (!groupId) return;
+    if (
+      !groupId ||
+      (activeTab !== "settlements" && activeTab !== "members")
+    ) {
+      return;
+    }
 
     const fetchSettlements = async () => {
       try {
         setIsLoadingSettlements(true);
         setSettlementsError(null);
+        setSettlements([]);
 
         const { data } = await axios.get(
           `${API_URL}/api/v1/groups/${groupId}/get-settlements`,
@@ -151,16 +160,18 @@ export function GroupDetailsPage() {
         setSettlements(
           Array.isArray(data?.settlementsList) ? data.settlementsList : [],
         );
+        setSettlementsGroupId(groupId);
       } catch (err) {
         setSettlements([]);
         setSettlementsError(getErrorMessage(err, "Could not load settlements."));
+        setSettlementsGroupId(groupId);
       } finally {
         setIsLoadingSettlements(false);
       }
     };
 
     fetchSettlements();
-  }, [groupId, refreshKey]);
+  }, [groupId, activeTab, refreshKey]);
 
   const markSettlementSettled = async (settlement, settlementKey) => {
     try {
@@ -188,7 +199,7 @@ export function GroupDetailsPage() {
     }
   };
 
-  // Current user and members list (current user is added if missing)
+  // Keep the current user first in the member list.
   const currentUser = user
     ? {
         _id: user._id,
@@ -199,14 +210,16 @@ export function GroupDetailsPage() {
 
   const membersAreLoaded = membersGroupId === groupId;
   const members = membersAreLoaded ? [...groupMembers] : [];
+  const hasLoadedSettlements = settlementsGroupId === groupId;
 
-  const isUserInMembers = members.some(
-    (member) =>
-      getId(member) === String(currentUser?._id) ||
-      member?.username === currentUser?.username,
-  );
-  if (membersAreLoaded && currentUser && !isUserInMembers) {
-    members.unshift(currentUser);
+  if (membersAreLoaded && currentUser) {
+    const currentUserId = String(currentUser._id);
+    const currentUserMember =
+      members.find((member) => getId(member) === currentUserId) || currentUser;
+    const otherMembers = members.filter(
+      (member) => getId(member) !== currentUserId,
+    );
+    members.splice(0, members.length, currentUserMember, ...otherMembers);
   }
 
   const handleMemberRemoved = (removedUserId) => {
@@ -322,9 +335,11 @@ export function GroupDetailsPage() {
 
         {activeTab === "settlements" && (
           <SettlementsTab
-            settlements={settlements}
-            isLoadingSettlements={isLoadingSettlements}
-            settlementsError={settlementsError}
+            settlements={hasLoadedSettlements ? settlements : []}
+            isLoadingSettlements={
+              isLoadingSettlements || !hasLoadedSettlements
+            }
+            settlementsError={hasLoadedSettlements ? settlementsError : null}
             memberNames={memberNames}
             expandedSettlement={expandedSettlement}
             setExpandedSettlement={setExpandedSettlement}
@@ -338,9 +353,10 @@ export function GroupDetailsPage() {
           <MembersTab
             members={members}
             currentUser={currentUser}
-            settlements={settlements}
+            settlements={hasLoadedSettlements ? settlements : []}
             isLoadingSettlements={isLoadingSettlements}
-            settlementsError={settlementsError}
+            settlementsError={hasLoadedSettlements ? settlementsError : null}
+            hasLoadedSettlements={hasLoadedSettlements}
             isLoadingMembers={isLoadingMembers}
             membersError={membersError}
             onMemberRemoved={handleMemberRemoved}

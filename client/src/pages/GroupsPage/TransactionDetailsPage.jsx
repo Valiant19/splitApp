@@ -150,6 +150,14 @@ export function TransactionDetailsPage() {
 
       <main className="groups-body-scroll min-h-0 flex-1 overflow-y-auto px-4 pb-8 pt-4">
         <div className="mx-auto flex w-full max-w-2xl flex-col gap-4">
+          {delErr && (
+            <p
+              className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300"
+              role="alert"
+            >
+              {delErr}
+            </p>
+          )}
           {isLoading ? (
             <p className="py-16 text-center text-sm text-[#8a8f98]">
               Loading transaction...

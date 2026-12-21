@@ -9,6 +9,7 @@ export function EachMember({
   netBalance,
   isLoadingSettlements,
   settlementsError,
+  hasLoadedSettlements,
 }) {
   const name =
     typeof member === "string" ? member : member?.username || "Group member";
@@ -39,7 +40,7 @@ export function EachMember({
       </div>
       <p
         className={`max-w-[45%] shrink-0 wrap-break-word text-right text-sm font-semibold ${
-          isLoadingSettlements || settlementsError
+          isLoadingSettlements || settlementsError || !hasLoadedSettlements
             ? "text-[#8a8f98]"
             : netBalance > 1
               ? "text-[#1fb877]"
@@ -52,6 +53,8 @@ export function EachMember({
           ? "Loading balance..."
           : settlementsError
             ? "Balance unavailable"
+            : !hasLoadedSettlements
+              ? "Open Settlements tab to load balance"
             : netBalance > 1
               ? `gets back ₹ ${convertPaiseToRupee(netBalance)}`
               : netBalance < -1

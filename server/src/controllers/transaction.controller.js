@@ -97,16 +97,46 @@ const removeTransaction = async (req, res) => {
         .json({ message: "Valid transaction ID is required." });
     }
 
-    const deletedTransaction =
-      await Transaction.findByIdAndDelete(transactionId);
+    // 1. find the transaction (don't delete yet)
+    const transaction = await Transaction.findById(transactionId);
 
-    if (!deletedTransaction) {
+    if (!transaction) {
       return res.status(404).json({ message: "Transaction not found." });
     }
 
-    // remove the id from the group's transactions array
+    // 2. find the group (the transaction stores its groupId)
+    const group = await Group.findById(transaction.groupId);
+
+    if (!group) {
+      return res.status(404).json({ message: "Group not found." });
+    }
+
+    // 3. collect everyone involved: the payer and everyone in the splits
+    const involvedIds = [String(transaction.paidBy)];
+
+    transaction.splits.forEach((split) => {
+      involvedIds.push(String(split.user));
+    });
+
+    // 4. check that every one of them is still in the group
+    const groupMemberIds = group.members.map((id) => String(id));
+
+    const everyoneInGroup = involvedIds.every((id) =>
+      groupMemberIds.includes(id),
+    );
+
+    if (!everyoneInGroup) {
+      return res.status(400).json({
+        message:
+          "This transaction can't be deleted because some members are no longer in the group.",
+      });
+    }
+
+    // 5. all good, now delete
+    await Transaction.findByIdAndDelete(transactionId);
+
     await Group.updateOne(
-      { transactions: transactionId },
+      { _id: group._id },
       { $pull: { transactions: transactionId } },
     );
 
