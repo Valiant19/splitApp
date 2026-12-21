@@ -49,9 +49,10 @@ export function GroupDetailsPage() {
   const { state } = useLocation();
   const { user } = useContext(UserContext);
   const group = state?.group;
-  const [groupMembers, setGroupMembers] = useState(
-    () => (Array.isArray(group?.members) ? group.members : []),
-  );
+  const [groupMembers, setGroupMembers] = useState([]);
+  const [membersGroupId, setMembersGroupId] = useState(null);
+  const [isLoadingMembers, setIsLoadingMembers] = useState(false);
+  const [membersError, setMembersError] = useState(null);
 
   const [activeTab, setActiveTab] = useState("transactions");
   const [showTransactionForm, setShowTransactionForm] = useState(false);
@@ -94,6 +95,45 @@ export function GroupDetailsPage() {
 
     fetchTransactions();
   }, [groupId, refreshKey]);
+
+  useEffect(() => {
+    if (
+      !groupId ||
+      membersGroupId === groupId ||
+      (activeTab !== "members" && !showTransactionForm)
+    ) {
+      return;
+    }
+
+    let isCancelled = false;
+    const fetchMembers = async () => {
+      try {
+        setIsLoadingMembers(true);
+        setMembersError(null);
+        const { data } = await axios.get(
+          `${API_URL}/api/v1/groups/${groupId}/get-members`,
+          { withCredentials: true },
+        );
+        if (!isCancelled) {
+          setGroupMembers(Array.isArray(data?.members) ? data.members : []);
+          setMembersGroupId(groupId);
+        }
+      } catch (err) {
+        if (!isCancelled) {
+          setMembersError(getErrorMessage(err, "Could not load group members."));
+        }
+      } finally {
+        if (!isCancelled) {
+          setIsLoadingMembers(false);
+        }
+      }
+    };
+
+    fetchMembers();
+    return () => {
+      isCancelled = true;
+    };
+  }, [groupId, activeTab, showTransactionForm, membersGroupId]);
 
   // Load settlements
   useEffect(() => {
@@ -157,20 +197,32 @@ export function GroupDetailsPage() {
       }
     : null;
 
-  const members = [...groupMembers];
+  const membersAreLoaded = membersGroupId === groupId;
+  const members = membersAreLoaded ? [...groupMembers] : [];
 
   const isUserInMembers = members.some(
     (member) =>
       getId(member) === String(currentUser?._id) ||
       member?.username === currentUser?.username,
   );
-  if (currentUser && !isUserInMembers) {
+  if (membersAreLoaded && currentUser && !isUserInMembers) {
     members.unshift(currentUser);
   }
 
   const handleMemberRemoved = (removedUserId) => {
     setGroupMembers((currentMembers) =>
       currentMembers.filter((member) => getId(member) !== removedUserId),
+    );
+    refreshData();
+  };
+
+  const handleMemberAdded = (member) => {
+    setGroupMembers((currentMembers) =>
+      currentMembers.some(
+        (currentMember) => getId(currentMember) === getId(member),
+      )
+        ? currentMembers
+        : [...currentMembers, member],
     );
     refreshData();
   };
@@ -191,6 +243,23 @@ export function GroupDetailsPage() {
     group?.description?.trim() || "Shared expenses, settlements and members.";
 
   if (showTransactionForm) {
+    if (!membersAreLoaded) {
+      return (
+        <div className="flex h-dvh flex-col items-center justify-center gap-4 bg-black px-4 text-white">
+          <p className={membersError ? "text-red-400" : "text-[#8a8f98]"}>
+            {membersError || "Loading group members..."}
+          </p>
+          <button
+            type="button"
+            onClick={() => setShowTransactionForm(false)}
+            className="rounded-xl border border-[#46474b] px-4 py-2 text-sm"
+          >
+            Cancel
+          </button>
+        </div>
+      );
+    }
+
     return (
       <NewTransactionForm
         groupId={group?._id}
@@ -272,7 +341,10 @@ export function GroupDetailsPage() {
             settlements={settlements}
             isLoadingSettlements={isLoadingSettlements}
             settlementsError={settlementsError}
+            isLoadingMembers={isLoadingMembers}
+            membersError={membersError}
             onMemberRemoved={handleMemberRemoved}
+            onMemberAdded={handleMemberAdded}
           />
         )}
       </main>

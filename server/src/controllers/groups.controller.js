@@ -37,7 +37,6 @@ const getGroups = async (req, res) => {
     const userId = currentUser.toString();
 
     const groups = await Group.find({ members: currentUser })
-      .populate("members", "username email")
       .populate("transactions", "paidBy totalAmount splits")
       .sort({ createdAt: -1 });
 
@@ -100,6 +99,25 @@ const getTransactions = async (req, res) => {
   }
 };
 
+const getGroupMembers = async (req, res) => {
+  try {
+    const group = await Group.findOne({
+      _id: req.params.groupId,
+      members: req.user._id,
+    }).populate("members", "username email");
+
+    if (!group) {
+      return res
+        .status(404)
+        .json({ message: "Group not found or you are not a member" });
+    }
+
+    return res.status(200).json({ members: group.members });
+  } catch (error) {
+    return res.status(500).json({ message: error.message });
+  }
+};
+
 //get settlements
 
 const removeMembers = async (req, res) => {
@@ -109,23 +127,29 @@ const removeMembers = async (req, res) => {
     const { userId } = req.body;
 
     const group = await Group.findById(groupId);
+    if (!group) {
+      return res.status(404).json({ message: "Group not found" });
+    }
+    if (!mongoose.Types.ObjectId.isValid(userId)) {
+      return res.status(400).json({ message: "Invalid member ID" });
+    }
     if (userId === group.createdBy.toString()) {
       return res.status(403).json({ message: "creator cant be deleted" });
     }
 
-    const updatedGroup = await Group.findByIdAndUpdate(
-      groupId,
-      { $pull: { members: userId } },
-      { new: true },
+    const memberExists = group.members.some((memberId) =>
+      memberId.equals(userId),
     );
-
-    if (!updatedGroup) {
-      return res.status(404).json({ message: "Group not found" });
+    if (!memberExists) {
+      return res.status(404).json({ message: "Member not found in group" });
     }
+
+    group.members.pull(userId);
+    await group.save();
 
     return res.status(200).json({
       message: "Member removed successfully",
-      group: updatedGroup,
+      group,
     });
   } catch (error) {
     return res.status(500).json({ message: error.message });
@@ -266,6 +290,7 @@ export {
   addGroup,
   getGroups,
   getTransactions,
+  getGroupMembers,
   removeMembers,
   addMembers,
   getSettlements,
