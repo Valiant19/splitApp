@@ -7,8 +7,7 @@ const router = Router();
 router.post("/add-group", verifyAuth, addGroup);
 router.get("/get-groups", verifyAuth, getGroups);
 router.get("/:groupId/get-transactions", verifyAuth, getTransactions);
-//will be reactivated after setllements
-// router.post("/:groupId/remove-member", verifyAuth, removeMembers);
+router.post("/:groupId/remove-member", verifyAuth, removeMembers);
 router.post("/:groupId/add-member", verifyAuth, addMembers);
 router.get("/:groupId/get-settlements", verifyAuth, getSettlements);
 

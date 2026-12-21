@@ -49,6 +49,9 @@ export function GroupDetailsPage() {
   const { state } = useLocation();
   const { user } = useContext(UserContext);
   const group = state?.group;
+  const [groupMembers, setGroupMembers] = useState(
+    () => (Array.isArray(group?.members) ? group.members : []),
+  );
 
   const [activeTab, setActiveTab] = useState("transactions");
   const [showTransactionForm, setShowTransactionForm] = useState(false);
@@ -154,7 +157,7 @@ export function GroupDetailsPage() {
       }
     : null;
 
-  const members = Array.isArray(group?.members) ? [...group.members] : [];
+  const members = [...groupMembers];
 
   const isUserInMembers = members.some(
     (member) =>
@@ -164,6 +167,13 @@ export function GroupDetailsPage() {
   if (currentUser && !isUserInMembers) {
     members.unshift(currentUser);
   }
+
+  const handleMemberRemoved = (removedUserId) => {
+    setGroupMembers((currentMembers) =>
+      currentMembers.filter((member) => getId(member) !== removedUserId),
+    );
+    refreshData();
+  };
 
   // memberId -> username, used by the settlements tab
   const memberNames = new Map();
@@ -262,6 +272,7 @@ export function GroupDetailsPage() {
             settlements={settlements}
             isLoadingSettlements={isLoadingSettlements}
             settlementsError={settlementsError}
+            onMemberRemoved={handleMemberRemoved}
           />
         )}
       </main>
