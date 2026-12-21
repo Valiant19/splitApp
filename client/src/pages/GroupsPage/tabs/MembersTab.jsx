@@ -81,7 +81,8 @@ export function MembersTab({
         { withCredentials: true },
       );
       const friend = (data?.friends || []).find(
-        (candidate) => candidate.email?.trim().toLowerCase() === normalizedEmail,
+        (candidate) =>
+          candidate.email?.trim().toLowerCase() === normalizedEmail,
       );
 
       if (!friend) {
@@ -122,11 +123,15 @@ export function MembersTab({
       return;
     }
     if (isLoadingSettlements) {
-      setRemoveError("Wait for settlements to finish loading before removing a member.");
+      setRemoveError(
+        "Wait for settlements to finish loading before removing a member.",
+      );
       return;
     }
     if (settlementsError) {
-      setRemoveError("Could not verify settlements. Try again before removing a member.");
+      setRemoveError(
+        "Could not verify settlements. Try again before removing a member.",
+      );
       return;
     }
 
@@ -161,7 +166,9 @@ export function MembersTab({
       setRemoveEmail("");
     } catch (err) {
       setRemoveError(
-        err.response?.data?.message || err.message || "Could not remove member.",
+        err.response?.data?.message ||
+          err.message ||
+          "Could not remove member.",
       );
     } finally {
       setIsRemoving(false);
@@ -188,22 +195,27 @@ export function MembersTab({
             Loading members...
           </p>
         ) : membersError ? (
-          <p className="px-3 py-6 text-center text-sm text-red-400" role="alert">
+          <p
+            className="px-3 py-6 text-center text-sm text-red-400"
+            role="alert"
+          >
             {membersError}
           </p>
-        ) : members.map((member, index) => (
-          <EachMember
-            key={member?._id ?? member ?? index}
-            member={member}
-            index={index}
-            currentUser={currentUser}
-            email={netBalances[index].email}
-            netBalance={netBalances[index].netBalance}
-            isLoadingSettlements={isLoadingSettlements}
-            settlementsError={settlementsError}
-            hasLoadedSettlements={hasLoadedSettlements}
-          />
-        ))}
+        ) : (
+          members.map((member, index) => (
+            <EachMember
+              key={member?._id ?? member ?? index}
+              member={member}
+              index={index}
+              currentUser={currentUser}
+              email={netBalances[index].email}
+              netBalance={netBalances[index].netBalance}
+              isLoadingSettlements={isLoadingSettlements}
+              settlementsError={settlementsError}
+              hasLoadedSettlements={hasLoadedSettlements}
+            />
+          ))
+        )}
         {!isLoadingMembers && !membersError && members.length === 0 && (
           <p className="px-3 py-6 text-center text-sm text-[#8a8f98]">
             Group members will appear here.
@@ -268,6 +280,12 @@ export function MembersTab({
           {removeError}
         </p>
       )}
+      <button
+        type="submit"
+        className="h-12 shrink-0 rounded-xl bg-[#ea0404] text-l font-semibold text-white transition-colors hover:bg-[#d32525] disabled:cursor-not-allowed disabled:opacity-60 mt-4 w-full"
+      >
+        DELETE GROUP
+      </button>
     </section>
   );
 }

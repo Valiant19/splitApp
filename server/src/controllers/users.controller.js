@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import { User } from "../models/user.model.js";
+import { Group } from "../models/group.model.js";
 // POST /api/users/add-friend
 
 const addFriend = async (req, res) => {
@@ -33,6 +34,58 @@ const addFriend = async (req, res) => {
     res.status(200).json({ message: "Friend added successfully." });
   } catch (error) {
     res.status(500).json({ message: error.message });
+  }
+};
+
+const removeFriend = async (req, res) => {
+  try {
+    const email = req.body.email?.trim().toLowerCase();
+    const currentUserId = req.user._id.toString();
+
+    if (!email) {
+      return res.status(400).json({ message: "Email is required." });
+    }
+
+    const friend = await User.findOne({ email }).select("_id");
+    if (!friend) {
+      return res.status(404).json({ message: "No user found with this email." });
+    }
+
+    const friendId = friend._id.toString();
+    if (friendId === currentUserId) {
+      return res
+        .status(400)
+        .json({ message: "You cannot remove yourself as a friend." });
+    }
+
+    const currentUser = await User.findOne({
+      _id: currentUserId,
+      friends: friend._id,
+    }).select("_id");
+    if (!currentUser) {
+      return res.status(404).json({ message: "Friend not found." });
+    }
+
+    const sharedGroup = await Group.exists({
+      members: { $all: [currentUserId, friendId] },
+    });
+    if (sharedGroup) {
+      return res.status(409).json({
+        message: "Cannot remove this friend while you share a group.",
+      });
+    }
+
+    await Promise.all([
+      User.updateOne(
+        { _id: currentUserId },
+        { $pull: { friends: friend._id } },
+      ),
+      User.updateOne({ _id: friendId }, { $pull: { friends: currentUserId } }),
+    ]);
+
+    return res.status(200).json({ message: "Friend removed successfully." });
+  } catch (error) {
+    return res.status(500).json({ message: error.message });
   }
 };
 
@@ -90,4 +143,4 @@ const editName = async (req, res) => {
   }
 };
 
-export { addFriend, getFriends, editName };
+export { addFriend, removeFriend, getFriends, editName };

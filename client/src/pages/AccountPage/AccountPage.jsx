@@ -13,11 +13,13 @@ export function AccountPage() {
   const [showAddFriend, setShowAddFriend] = useState(false);
   const [showRemoveFriend, setShowRemoveFriend] = useState(false);
   const [email, setEmail] = useState("");
-  const [message, setMessage] = useState("");
+  const [addMessage, setAddMessage] = useState("");
+  const [removeMessage, setRemoveMessage] = useState("");
   const [isEditingUsername, setIsEditingUsername] = useState(false);
   const [username, setUsername] = useState("");
   const [usernameError, setUsernameError] = useState("");
   const [isSavingUsername, setIsSavingUsername] = useState(false);
+  const [isRemovingFriend, setIsRemovingFriend] = useState(false);
 
   const handleUsernameEdit = async () => {
     if (!isEditingUsername) {
@@ -54,7 +56,7 @@ export function AccountPage() {
 
   const handleAddFriend = async () => {
     try {
-      setMessage("");
+      setAddMessage("");
 
       await axios.post(
         `${API_URL}/api/v1/users/add-friend`,
@@ -62,28 +64,42 @@ export function AccountPage() {
         { withCredentials: true },
       );
 
-      setMessage("Friend added!");
+      setAddMessage("Friend added!");
       setEmail("");
+      setShowAddFriend(false);
     } catch (err) {
-      setMessage(err.response?.data?.message || "Something went wrong");
+      setAddMessage(err.response?.data?.message || "Something went wrong");
     }
   };
 
-  //more changes left to make
   const handleRemoveFriend = async () => {
+    const normalizedEmail = email.trim().toLowerCase();
+    if (!normalizedEmail) {
+      setRemoveMessage("Enter a friend's email.");
+      return;
+    }
+    if (normalizedEmail === user.email?.trim().toLowerCase()) {
+      setRemoveMessage("You cannot remove yourself as a friend.");
+      return;
+    }
+
     try {
-      setMessage("");
+      setRemoveMessage("");
+      setIsRemovingFriend(true);
 
       await axios.post(
         `${API_URL}/api/v1/users/remove-friend`,
-        { email },
+        { email: normalizedEmail },
         { withCredentials: true },
       );
 
-      setMessage("Friend removed!");
+      setRemoveMessage("Friend removed successfully.");
       setEmail("");
+      setShowRemoveFriend(false);
     } catch (err) {
-      setMessage(err.response?.data?.message || "Something went wrong");
+      setRemoveMessage(err.response?.data?.message || "Could not remove friend.");
+    } finally {
+      setIsRemovingFriend(false);
     }
   };
 
@@ -129,7 +145,10 @@ export function AccountPage() {
         <div className="flex flex-col gap-4 pt-6">
           <button
             type="button"
-            onClick={() => setShowAddFriend(!showAddFriend)}
+            onClick={() => {
+              setShowAddFriend(!showAddFriend);
+              setAddMessage("");
+            }}
             className="h-12 rounded-2xl bg-[rgb(37,211,144)] text-white"
           >
             Add friends
@@ -153,13 +172,20 @@ export function AccountPage() {
                   Add
                 </button>
               </div>
-              {message && <p className="text-center">{message}</p>}
             </div>
+          )}
+          {addMessage && (
+            <p className="text-center" role="status">
+              {addMessage}
+            </p>
           )}
 
           <button
             type="button"
-            onClick={() => setShowRemoveFriend(!showRemoveFriend)}
+            onClick={() => {
+              setShowRemoveFriend(!showRemoveFriend);
+              setRemoveMessage("");
+            }}
             className="h-12 rounded-2xl bg-[rgb(255,54,54)] text-white"
           >
             Remove Friends
@@ -171,19 +197,26 @@ export function AccountPage() {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
+                  aria-label="Friend's email to remove"
                   placeholder="Friend's email"
+                  required
                   className="flex-1 rounded-lg bg-[#1b1a1d] border border-[#46474b] p-2 text-white"
                 />
                 <button
                   type="button"
                   onClick={handleRemoveFriend}
-                  className="rounded-lg bg-red-600 px-4 text-white"
+                  disabled={isRemovingFriend}
+                  className="rounded-lg bg-red-600 px-4 text-white disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  Remove
+                  {isRemovingFriend ? "Removing..." : "Remove"}
                 </button>
               </div>
-              {message && <p className="text-center">{message}</p>}
             </div>
+          )}
+          {removeMessage && (
+            <p className="text-center" role="status">
+              {removeMessage}
+            </p>
           )}
 
           <button
