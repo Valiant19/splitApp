@@ -1,5 +1,6 @@
 import { useContext, useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
+import axios from "axios";
 import { Footer } from "../../components/Footer";
 import { UserContext } from "../../context/UserContext";
 import { NewTransactionForm } from "./NewTransactionForm";
@@ -7,24 +8,56 @@ import { TransactionsTab } from "./tabs/TransactionsTab.jsx";
 import { SettlementsTab } from "./tabs/SettlementsTab.jsx";
 import { MembersTab } from "./tabs/MembersTab.jsx";
 import arrowLeft from "../../assets/images/arrow-left.svg";
-import axios from "axios";
 import { convertPaiseToRupee } from "../../utils/formatMoney.js";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
+const TABS = ["transactions", "settlements", "members"];
 
-const tabs = ["transactions", "settlements", "members"];
+function getErrorMessage(err, fallback) {
+  return err.response?.data?.message || err.message || fallback;
+}
+
+function getId(member) {
+  return String(member?._id ?? member);
+}
+
+function formatTransaction(txn) {
+  const isSettlement = txn.description === "code:settlement";
+
+  return {
+    ...txn,
+    isSettlement,
+    description: isSettlement
+      ? "Settlement"
+      : txn.description || "Untitled expense",
+    paidByName: txn.paidBy?.username || txn.paidBy || "Unknown",
+    date:
+      txn.date ||
+      new Date(txn.createdAt).toLocaleDateString("en-IN", {
+        day: "numeric",
+        month: "short",
+      }),
+    totalAmountDisplay: txn.totalAmount
+      ? `₹ ${convertPaiseToRupee(txn.totalAmount)}`
+      : "₹ 0",
+  };
+}
 
 export function GroupDetailsPage() {
   const navigate = useNavigate();
+  const { groupId } = useParams();
   const { state } = useLocation();
   const { user } = useContext(UserContext);
   const group = state?.group;
+
   const [activeTab, setActiveTab] = useState("transactions");
   const [showTransactionForm, setShowTransactionForm] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
 
   const [transactions, setTransactions] = useState([]);
   const [isLoadingTnx, setIsLoadingTnx] = useState(true);
   const [tnxError, setTnxError] = useState(null);
+
   const [settlements, setSettlements] = useState([]);
   const [isLoadingSettlements, setIsLoadingSettlements] = useState(true);
   const [settlementsError, setSettlementsError] = useState(null);
@@ -32,14 +65,11 @@ export function GroupDetailsPage() {
   const [settlingKey, setSettlingKey] = useState(null);
   const [settlementActionError, setSettlementActionError] = useState(null);
 
-  const [refreshKey, setRefreshKey] = useState(false);
+  const refreshData = () => setRefreshKey((key) => key + 1);
 
-  //get transaction details
-  const { groupId } = useParams();
+  // Load transactions
   useEffect(() => {
-    if (!groupId) {
-      return;
-    }
+    if (!groupId) return;
 
     const fetchTransactions = async () => {
       try {
@@ -50,34 +80,10 @@ export function GroupDetailsPage() {
           `${API_URL}/api/v1/groups/${groupId}/get-transactions`,
           { withCredentials: true },
         );
-
-        const txnList = (data?.transactions || []).map((txn) => ({
-          ...txn,
-          isSettlement: txn.description === "code:settlement",
-          description:
-            txn.description === "code:settlement"
-              ? "Settlement"
-              : txn.description || "Untitled expense",
-          paidByName: txn.paidBy?.username || txn.paidBy || "Unknown",
-          date:
-            txn.date ||
-            new Date(txn.createdAt).toLocaleDateString("en-IN", {
-              day: "numeric",
-              month: "short",
-            }),
-          totalAmountDisplay: txn.totalAmount
-            ? `₹ ${convertPaiseToRupee(txn.totalAmount)}`
-            : "₹ 0",
-        }));
-
-        setTransactions(txnList);
+        setTransactions((data?.transactions || []).map(formatTransaction));
       } catch (err) {
         setTransactions([]);
-        setTnxError(
-          err.response?.data?.message ||
-            err.message ||
-            "Could not load transactions.",
-        );
+        setTnxError(getErrorMessage(err, "Could not load transactions."));
       } finally {
         setIsLoadingTnx(false);
       }
@@ -86,10 +92,9 @@ export function GroupDetailsPage() {
     fetchTransactions();
   }, [groupId, refreshKey]);
 
+  // Load settlements
   useEffect(() => {
-    if (!groupId) {
-      return;
-    }
+    if (!groupId) return;
 
     const fetchSettlements = async () => {
       try {
@@ -105,11 +110,7 @@ export function GroupDetailsPage() {
         );
       } catch (err) {
         setSettlements([]);
-        setSettlementsError(
-          err.response?.data?.message ||
-            err.message ||
-            "Could not load settlements.",
-        );
+        setSettlementsError(getErrorMessage(err, "Could not load settlements."));
       } finally {
         setIsLoadingSettlements(false);
       }
@@ -122,6 +123,7 @@ export function GroupDetailsPage() {
     try {
       setSettlingKey(settlementKey);
       setSettlementActionError(null);
+
       await axios.post(
         `${API_URL}/api/v1/transactions/${groupId}/add-settlement`,
         {
@@ -131,19 +133,19 @@ export function GroupDetailsPage() {
         },
         { withCredentials: true },
       );
+
       setExpandedSettlement(null);
-      setRefreshKey((prev) => !prev);
+      refreshData();
     } catch (err) {
       setSettlementActionError(
-        err.response?.data?.message ||
-          err.message ||
-          "Could not mark this settlement as settled.",
+        getErrorMessage(err, "Could not mark this settlement as settled."),
       );
     } finally {
       setSettlingKey(null);
     }
   };
 
+  // Current user and members list (current user is added if missing)
   const currentUser = user
     ? {
         _id: user._id,
@@ -151,31 +153,28 @@ export function GroupDetailsPage() {
         email: user.email || "",
       }
     : null;
+
   const members = Array.isArray(group?.members) ? [...group.members] : [];
 
-  if (
-    currentUser &&
-    !members.some(
-      (member) =>
-        String(member?._id ?? member) === String(currentUser._id) ||
-        member?.username === currentUser.username,
-    )
-  ) {
+  const isUserInMembers = members.some(
+    (member) =>
+      getId(member) === String(currentUser?._id) ||
+      member?.username === currentUser?.username,
+  );
+  if (currentUser && !isUserInMembers) {
     members.unshift(currentUser);
   }
 
-  const memberNames = new Map(
-    members.map((member) => {
-      const memberId = String(member?._id ?? member);
-      return [
-        memberId,
-        member?.username ||
-          (memberId === String(currentUser?._id)
-            ? currentUser.username
-            : "Group member"),
-      ];
-    }),
-  );
+  // memberId -> username, used by the settlements tab
+  const memberNames = new Map();
+  members.forEach((member) => {
+    const id = getId(member);
+    const isCurrentUser = id === String(currentUser?._id);
+    memberNames.set(
+      id,
+      member?.username || (isCurrentUser ? currentUser.username : "Group member"),
+    );
+  });
 
   const groupName = group?.name || "Group";
   const description =
@@ -188,109 +187,107 @@ export function GroupDetailsPage() {
         members={members}
         currentUser={currentUser}
         onCancel={() => setShowTransactionForm(false)}
-        onSuccess={() => setRefreshKey((prev) => !prev)}
+        onSuccess={refreshData}
       />
     );
-  } else {
-    return (
-      <div className="flex h-dvh flex-col bg-black text-white">
-        {/* Header */}
-        <header className="px-4 pb-2 pt-4">
-          <button
-            type="button"
-            onClick={() => navigate("/groups")}
-            aria-label="Back to groups"
-            className="mb-3 flex h-8 w-8 items-center justify-center rounded-full hover:bg-white/10"
-          >
-            <img src={arrowLeft} alt="" className="h-6 w-6" />
-          </button>
-          <h1 className="truncate text-2xl font-bold">{groupName}</h1>
-          <p className="mt-1 text-sm text-[#8a8f98]">{description}</p>
-        </header>
+  }
 
-        {/* Tabs in one row */}
-        <nav
-          aria-label="Group sections"
-          role="tablist"
-          className="mt-3 grid grid-cols-3 border-b border-[#2a2a2d] px-2"
+  return (
+    <div className="flex h-dvh flex-col bg-black text-white">
+      <header className="px-4 pb-2 pt-4">
+        <button
+          type="button"
+          onClick={() => navigate("/groups")}
+          aria-label="Back to groups"
+          className="mb-3 flex h-8 w-8 items-center justify-center rounded-full hover:bg-white/10"
         >
-          {tabs.map((tab) => (
-            <button
-              key={tab}
-              type="button"
-              role="tab"
-              aria-selected={activeTab === tab}
-              onClick={() => setActiveTab(tab)}
-              className={`border-b-2 px-1 pb-3 pt-2 text-sm font-semibold capitalize transition-colors ${
-                activeTab === tab
-                  ? "border-[#25d390] text-[#25d390]"
-                  : "border-transparent text-[#8a8f98]"
-              }`}
-            >
-              {tab}
-            </button>
-          ))}
-        </nav>
+          <img src={arrowLeft} alt="" className="h-6 w-6" />
+        </button>
+        <h1 className="truncate text-2xl font-bold">{groupName}</h1>
+        <p className="mt-1 text-sm text-[#8a8f98]">{description}</p>
+      </header>
 
-        <main className="groups-body-scroll min-h-0 flex-1 overflow-y-auto px-4 pb-5 pt-5">
-          {activeTab === "transactions" && (
-            <TransactionsTab
-              transactions={transactions}
-              isLoadingTnx={isLoadingTnx}
-              tnxError={tnxError}
-              groupId={groupId}
-              group={group}
-            />
-          )}
-
-          {activeTab === "settlements" && (
-            <SettlementsTab
-              settlements={settlements}
-              isLoadingSettlements={isLoadingSettlements}
-              settlementsError={settlementsError}
-              memberNames={memberNames}
-              expandedSettlement={expandedSettlement}
-              setExpandedSettlement={setExpandedSettlement}
-              settlingKey={settlingKey}
-              settlementActionError={settlementActionError}
-              markSettlementSettled={markSettlementSettled}
-            />
-          )}
-
-          {activeTab === "members" && (
-            <MembersTab
-              members={members}
-              currentUser={currentUser}
-              settlements={settlements}
-              isLoadingSettlements={isLoadingSettlements}
-              settlementsError={settlementsError}
-            />
-          )}
-        </main>
-
-        {activeTab === "transactions" && (
+      <nav
+        aria-label="Group sections"
+        role="tablist"
+        className="mt-3 grid grid-cols-3 border-b border-[#2a2a2d] px-2"
+      >
+        {TABS.map((tab) => (
           <button
+            key={tab}
             type="button"
-            aria-label="Add transaction"
-            onClick={() => setShowTransactionForm(true)}
-            className="fixed bottom-20 right-4 flex h-16 w-16 items-center justify-center rounded-full bg-[rgb(37,211,144)] text-white shadow-lg"
+            role="tab"
+            aria-selected={activeTab === tab}
+            onClick={() => setActiveTab(tab)}
+            className={`border-b-2 px-1 pb-3 pt-2 text-sm font-semibold capitalize transition-colors ${
+              activeTab === tab
+                ? "border-[#25d390] text-[#25d390]"
+                : "border-transparent text-[#8a8f98]"
+            }`}
           >
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              className="h-7 w-7"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-            >
-              <path d="M12 5v14M5 12h14" />
-            </svg>
+            {tab}
           </button>
+        ))}
+      </nav>
+
+      <main className="groups-body-scroll min-h-0 flex-1 overflow-y-auto px-4 pb-5 pt-5">
+        {activeTab === "transactions" && (
+          <TransactionsTab
+            transactions={transactions}
+            isLoadingTnx={isLoadingTnx}
+            tnxError={tnxError}
+            groupId={groupId}
+            group={group}
+          />
         )}
 
-        <Footer />
-      </div>
-    );
-  }
+        {activeTab === "settlements" && (
+          <SettlementsTab
+            settlements={settlements}
+            isLoadingSettlements={isLoadingSettlements}
+            settlementsError={settlementsError}
+            memberNames={memberNames}
+            expandedSettlement={expandedSettlement}
+            setExpandedSettlement={setExpandedSettlement}
+            settlingKey={settlingKey}
+            settlementActionError={settlementActionError}
+            markSettlementSettled={markSettlementSettled}
+          />
+        )}
+
+        {activeTab === "members" && (
+          <MembersTab
+            members={members}
+            currentUser={currentUser}
+            settlements={settlements}
+            isLoadingSettlements={isLoadingSettlements}
+            settlementsError={settlementsError}
+          />
+        )}
+      </main>
+
+      {activeTab === "transactions" && (
+        <button
+          type="button"
+          aria-label="Add transaction"
+          onClick={() => setShowTransactionForm(true)}
+          className="fixed bottom-20 right-4 flex h-16 w-16 items-center justify-center rounded-full bg-[rgb(37,211,144)] text-white shadow-lg"
+        >
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            className="h-7 w-7"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+          >
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+        </button>
+      )}
+
+      <Footer />
+    </div>
+  );
 }

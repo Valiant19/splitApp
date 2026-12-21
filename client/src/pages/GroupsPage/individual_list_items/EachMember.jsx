@@ -38,7 +38,7 @@ export function EachMember({
         )}
       </div>
       <p
-        className={`max-w-[45%] shrink-0 break-words text-right text-sm font-semibold ${
+        className={`max-w-[45%] shrink-0 wrap-break-word text-right text-sm font-semibold ${
           isLoadingSettlements || settlementsError
             ? "text-[#8a8f98]"
             : netBalance > 1
