@@ -102,6 +102,7 @@ const verifyEmail = asyncHandler(async (req, res) => {
   const options = {
     httpOnly: true,
     secure: true,
+    sameSite: "none",
     maxAge: 30 * 24 * 60 * 60 * 1000
   };
 
@@ -225,6 +226,7 @@ const logout = async (req, res) => {
     res.clearCookie("uid", {
       httpOnly: true,
       secure: true,
+      sameSite: "none",
     });
 
     return res.status(200).json({ message: "logged out successfully" });

@@ -1,6 +1,4 @@
 import Mailgen from "mailgen";
-import nodemailer from "nodemailer";
-
 
 const sendEmail = async (options) => {
   const mailGenerator = new Mailgen({
@@ -14,24 +12,26 @@ const sendEmail = async (options) => {
   const emailTextual = mailGenerator.generatePlaintext(options.mailgenContent);
   const emailHtml = mailGenerator.generate(options.mailgenContent);
 
-  const transporter = nodemailer.createTransport({
-  service: "gmail",
-  auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS,
-  },
-});
-
-  const mail = {
-    from: `SplitApp <${process.env.EMAIL_USER}>`,
-    to: options.email,
-    subject: options.subject,
-    text: emailTextual,
-    html: emailHtml,
-  };
-
   try {
-    await transporter.sendMail(mail);
+    console.log("secret is:", JSON.stringify(process.env.MAIL_SECRET));
+    
+    const response = await fetch(process.env.MAIL_SCRIPT_URL, {
+      method: "POST",
+      body: JSON.stringify({
+        secret: process.env.MAIL_SECRET,
+        to: options.email,
+        subject: options.subject,
+        text: emailTextual,
+        html: emailHtml,
+      }),
+    });
+
+    const result = await response.text();
+
+    // the script replies "ok" only when the mail was sent
+    if (result !== "ok") {
+      throw new Error("Email not sent: " + result);
+    }
   } catch (error) {
     console.error("email service failed", error);
     throw error;
