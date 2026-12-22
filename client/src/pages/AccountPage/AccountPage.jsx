@@ -22,6 +22,7 @@ export function AccountPage() {
   const [isSavingUsername, setIsSavingUsername] = useState(false);
   const [isRemovingFriend, setIsRemovingFriend] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [isConfirmingLogout, setIsConfirmingLogout] = useState(false);
   const [logoutError, setLogoutError] = useState("");
 
   const handleUsernameEdit = async () => {
@@ -249,14 +250,37 @@ export function AccountPage() {
               {logoutError}
             </p>
           )}
-          <button
-            type="button"
-            onClick={handleLogout}
-            disabled={isLoggingOut}
-            className="h-12 rounded-2xl border border-[#46474b] text-white"
-          >
-            {isLoggingOut ? "Logging out..." : "Log out"}
-          </button>
+          {!isConfirmingLogout ? (
+            <button
+              type="button"
+              onClick={() => setIsConfirmingLogout(true)}
+              className="h-12 rounded-2xl border border-[#46474b] text-white transition-colors hover:bg-white/5"
+            >
+              Log out
+            </button>
+          ) : (
+            <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#46474b] bg-[#1b1a1d] p-3">
+              <p className="text-sm font-semibold text-white">Are you sure?</p>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setIsConfirmingLogout(false)}
+                  disabled={isLoggingOut}
+                  className="rounded-lg border border-[#46474b] px-4 py-2 text-sm text-white transition-colors hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  No
+                </button>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  disabled={isLoggingOut}
+                  className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {isLoggingOut ? "Logging out..." : "Yes"}
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       </main>
       <Footer />

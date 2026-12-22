@@ -28,6 +28,7 @@ export function MembersTab({
   const [removeEmail, setRemoveEmail] = useState("");
   const [removeError, setRemoveError] = useState(null);
   const [isRemoving, setIsRemoving] = useState(false);
+  const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
 
   const netBalances = members.map((member) => ({
     userId: String(member?._id ?? member),
@@ -286,14 +287,51 @@ export function MembersTab({
       )}
       {canDeleteGroup && (
         <>
-          <button
-            type="button"
-            onClick={onDeleteGroup}
-            disabled={isDeletingGroup}
-            className="mt-4 h-12 w-full shrink-0 rounded-xl bg-[#ea0404] text-base font-semibold text-white transition-colors hover:bg-[#d32525] disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {isDeletingGroup ? "DELETING GROUP..." : "DELETE GROUP"}
-          </button>
+          {!isConfirmingDelete ? (
+            <button
+              type="button"
+              onClick={() => setIsConfirmingDelete(true)}
+              className="mt-4 flex h-12 w-full shrink-0 items-center justify-center gap-2 rounded-xl border border-red-500/30 bg-[#2b171a] text-l font-semibold text-red-400 transition-colors hover:border-red-500/60 hover:bg-[#3a1c20] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-400"
+            >
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                className="h-4 w-4"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6" />
+              </svg>
+              <span>DELETE GROUP</span>
+            </button>
+          ) : (
+            <div className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-red-500/30 bg-[#2b171a] p-3">
+              <p className="text-sm font-semibold text-red-200">
+                Are you sure?
+              </p>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setIsConfirmingDelete(false)}
+                  disabled={isDeletingGroup}
+                  className="rounded-lg border border-[#46474b] px-4 py-2 text-sm text-white transition-colors hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  No
+                </button>
+                <button
+                  type="button"
+                  onClick={onDeleteGroup}
+                  disabled={isDeletingGroup}
+                  className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {isDeletingGroup ? "Deleting..." : "Yes"}
+                </button>
+              </div>
+            </div>
+          )}
           {groupDeleteError && (
             <p className="mt-2 text-sm text-red-400" role="alert">
               {groupDeleteError}
