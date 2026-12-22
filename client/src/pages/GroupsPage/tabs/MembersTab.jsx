@@ -14,6 +14,10 @@ export function MembersTab({
   hasLoadedSettlements,
   isLoadingMembers,
   membersError,
+  canDeleteGroup,
+  isDeletingGroup,
+  groupDeleteError,
+  onDeleteGroup,
   onMemberRemoved,
   onMemberAdded,
 }) {
@@ -280,12 +284,23 @@ export function MembersTab({
           {removeError}
         </p>
       )}
-      <button
-        type="submit"
-        className="h-12 shrink-0 rounded-xl bg-[#ea0404] text-l font-semibold text-white transition-colors hover:bg-[#d32525] disabled:cursor-not-allowed disabled:opacity-60 mt-4 w-full"
-      >
-        DELETE GROUP
-      </button>
+      {canDeleteGroup && (
+        <>
+          <button
+            type="button"
+            onClick={onDeleteGroup}
+            disabled={isDeletingGroup}
+            className="mt-4 h-12 w-full shrink-0 rounded-xl bg-[#ea0404] text-base font-semibold text-white transition-colors hover:bg-[#d32525] disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {isDeletingGroup ? "DELETING GROUP..." : "DELETE GROUP"}
+          </button>
+          {groupDeleteError && (
+            <p className="mt-2 text-sm text-red-400" role="alert">
+              {groupDeleteError}
+            </p>
+          )}
+        </>
+      )}
     </section>
   );
 }

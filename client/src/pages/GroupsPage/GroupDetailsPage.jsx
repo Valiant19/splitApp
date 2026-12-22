@@ -69,6 +69,8 @@ export function GroupDetailsPage() {
   const [expandedSettlement, setExpandedSettlement] = useState(null);
   const [settlingKey, setSettlingKey] = useState(null);
   const [settlementActionError, setSettlementActionError] = useState(null);
+  const [isDeletingGroup, setIsDeletingGroup] = useState(false);
+  const [groupDeleteError, setGroupDeleteError] = useState(null);
 
   const refreshData = () => setRefreshKey((key) => key + 1);
 
@@ -199,6 +201,43 @@ export function GroupDetailsPage() {
     }
   };
 
+  const handleDeleteGroup = async () => {
+    if (!groupId || isDeletingGroup) return;
+
+    try {
+      setIsDeletingGroup(true);
+      setGroupDeleteError(null);
+
+      const { data: settlementData } = await axios.get(
+        `${API_URL}/api/v1/groups/${groupId}/get-settlements`,
+        { withCredentials: true },
+      );
+      if (!Array.isArray(settlementData?.settlementsList)) {
+        throw new Error("Could not verify group settlements. Please try again.");
+      }
+
+      if (settlementData.settlementsList.length > 0) {
+        setGroupDeleteError(
+          "Settle all outstanding balances before deleting this group.",
+        );
+        return;
+      }
+
+      await axios.delete(`${API_URL}/api/v1/groups/${groupId}`, {
+        withCredentials: true,
+        data: { settlementsList: settlementData.settlementsList },
+      });
+
+      window.location.assign("/groups");
+    } catch (err) {
+      setGroupDeleteError(
+        getErrorMessage(err, "Could not delete this group. Please try again."),
+      );
+    } finally {
+      setIsDeletingGroup(false);
+    }
+  };
+
   // Keep the current user first in the member list.
   const currentUser = user
     ? {
@@ -254,6 +293,9 @@ export function GroupDetailsPage() {
   const groupName = group?.name || "Group";
   const description =
     group?.description?.trim() || "Shared expenses, settlements and members.";
+  const canDeleteGroup =
+    Boolean(group && currentUser) &&
+    getId(group.createdBy) === String(currentUser._id);
 
   if (showTransactionForm) {
     if (!membersAreLoaded) {
@@ -359,6 +401,10 @@ export function GroupDetailsPage() {
             hasLoadedSettlements={hasLoadedSettlements}
             isLoadingMembers={isLoadingMembers}
             membersError={membersError}
+            canDeleteGroup={canDeleteGroup}
+            isDeletingGroup={isDeletingGroup}
+            groupDeleteError={groupDeleteError}
+            onDeleteGroup={handleDeleteGroup}
             onMemberRemoved={handleMemberRemoved}
             onMemberAdded={handleMemberAdded}
           />

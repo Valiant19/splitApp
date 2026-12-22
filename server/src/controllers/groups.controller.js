@@ -286,6 +286,33 @@ const getSettlements = async (req, res) => {
   }
 };
 
+const deleteGroup = async (req, res) => {
+  try {
+    const { groupId } = req.params;
+    const { settlementsList } = req.body || {};
+
+    if (settlementsList && settlementsList.length > 0) {
+      return res.status(400).json({ message: "settlements need to be done" });
+    }
+
+    const group = await Group.findById(groupId);
+    if (!group) {
+      return res.status(404).json({ message: "group doesn't exist" });
+    }
+
+    if (group.createdBy.toString() !== req.user._id.toString()) {
+      return res.status(403).json({ message: "only the creator can delete this group" });
+    }
+
+    await Transaction.deleteMany({ _id: { $in: group.transactions } });
+    await Group.findByIdAndDelete(groupId);
+
+    return res.status(200).json({ message: "group deleted successfully" });
+  } catch (error) {
+    return res.status(500).json({ message: error.message });
+  }
+};
+
 export {
   addGroup,
   getGroups,
@@ -294,4 +321,5 @@ export {
   removeMembers,
   addMembers,
   getSettlements,
+  deleteGroup
 };
