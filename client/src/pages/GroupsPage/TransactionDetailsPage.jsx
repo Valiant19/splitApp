@@ -7,7 +7,7 @@ import { Footer } from "../../components/Footer";
 import { convertPaiseToRupee } from "../../utils/formatMoney.js";
 import trashIcon from "../../assets/images/trash.svg";
 
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
+const API_URL = import.meta.env.VITE_API_URL || "https://splitapp-ibw1.onrender.com";
 
 function getMemberName(member) {
   if (typeof member === "string") return member;

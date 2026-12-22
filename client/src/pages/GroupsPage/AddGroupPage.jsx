@@ -5,7 +5,7 @@ import checkIcon from "../../assets/images/check.svg";
 import searchIcon from "../../assets/images/search-white.svg";
 import { UserContext } from "../../context/UserContext";
 
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
+const API_URL = import.meta.env.VITE_API_URL || "https://splitapp-ibw1.onrender.com";
 axios.defaults.withCredentials = true; // send the login cookie with every request
 
 const inputStyle =

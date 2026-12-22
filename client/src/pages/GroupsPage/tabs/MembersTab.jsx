@@ -3,7 +3,7 @@ import axios from "axios";
 import { useParams } from "react-router-dom";
 import { EachMember } from "../individual_list_items/EachMember";
 
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
+const API_URL = import.meta.env.VITE_API_URL || "https://splitapp-ibw1.onrender.com";
 
 export function MembersTab({
   members,

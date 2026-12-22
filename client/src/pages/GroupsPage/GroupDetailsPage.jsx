@@ -10,7 +10,7 @@ import { MembersTab } from "./tabs/MembersTab.jsx";
 import arrowLeft from "../../assets/images/arrow-left.svg";
 import { convertPaiseToRupee } from "../../utils/formatMoney.js";
 
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
+const API_URL = import.meta.env.VITE_API_URL || "https://splitapp-ibw1.onrender.com";
 const TABS = ["transactions", "settlements", "members"];
 
 function getErrorMessage(err, fallback) {

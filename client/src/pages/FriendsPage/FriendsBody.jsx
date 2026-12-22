@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { FriendContainer } from "./FriendContainer";
 import axios from "axios";
 
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
+const API_URL = import.meta.env.VITE_API_URL || "https://splitapp-ibw1.onrender.com";
 
 export function FriendsBody({ userId }) {
   const [friends, setFriends] = useState([]);

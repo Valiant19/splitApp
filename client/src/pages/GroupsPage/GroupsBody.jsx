@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { GroupContainer } from "./GroupContainer";
 import axios from "axios";
 
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
+const API_URL = import.meta.env.VITE_API_URL || "https://splitapp-ibw1.onrender.com";
 
 export function GroupsBody() {
   const [groups, setGroups] = useState([]);
