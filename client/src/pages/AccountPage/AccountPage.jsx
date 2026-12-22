@@ -193,7 +193,7 @@ export function AccountPage() {
                 <button
                   type="button"
                   onClick={handleAddFriend}
-                  className="rounded-lg bg-green-600 px-4 text-white"
+                  className="rounded-lg px-4 text-white border border-[#46474b]"
                 >
                   Add
                 </button>
@@ -212,7 +212,7 @@ export function AccountPage() {
               setShowRemoveFriend(!showRemoveFriend);
               setRemoveMessage("");
             }}
-            className="h-12 rounded-2xl bg-[rgb(255,54,54)] text-white"
+            className="h-12 rounded-2xl bg-[rgb(236,49,49)] text-white"
           >
             Remove Friends
           </button>
@@ -232,7 +232,7 @@ export function AccountPage() {
                   type="button"
                   onClick={handleRemoveFriend}
                   disabled={isRemovingFriend}
-                  className="rounded-lg bg-red-600 px-4 text-white disabled:cursor-not-allowed disabled:opacity-60"
+                  className="rounded-lg px-4 text-white border border-[#46474b]"
                 >
                   {isRemovingFriend ? "Removing..." : "Remove"}
                 </button>
