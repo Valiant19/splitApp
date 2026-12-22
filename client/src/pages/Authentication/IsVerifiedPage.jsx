@@ -20,7 +20,7 @@ export function IsVerified() {
           `${API_BASE_URL}/api/v1/auth/verification-status?email=${encodeURIComponent(email)}`,
         );
         const result = await res.json();
-        if (result.data?.isEmailVerified) navigate("/account");
+        if (result.data?.isEmailVerified) navigate("/groups", { replace: true });
       } catch {
         // keep waiting
       }

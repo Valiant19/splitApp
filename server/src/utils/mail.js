@@ -7,7 +7,7 @@ const sendEmail = async (options) => {
     theme: "default",
     product: {
       name: "SplitApp",
-      link: "https://splitapp.com",
+      link: process.env.CLIENT_URL,
     },
   });
 
@@ -15,16 +15,15 @@ const sendEmail = async (options) => {
   const emailHtml = mailGenerator.generate(options.mailgenContent);
 
   const transporter = nodemailer.createTransport({
-    host: process.env.MAILTRAP_SMTP_HOST,
-    port: process.env.MAILTRAP_SMTP_PORT,
-    auth: {
-      user: process.env.MAILTRAP_SMTP_USER,
-      pass: process.env.MAILTRAP_SMTP_PASS,
-    },
-  });
+  service: "gmail",
+  auth: {
+    user: process.env.EMAIL_USER,
+    pass: process.env.EMAIL_PASS,
+  },
+});
 
   const mail = {
-    from: "mail.splitapp@example.com",
+    from: `SplitApp <${process.env.EMAIL_USER}>`,
     to: options.email,
     subject: options.subject,
     text: emailTextual,

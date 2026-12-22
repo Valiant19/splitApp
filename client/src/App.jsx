@@ -1,5 +1,6 @@
 import "./App.css";
-import { Routes, Route } from "react-router-dom";
+import { useEffect } from "react";
+import { Routes, Route, useLocation, useNavigate } from "react-router-dom";
 import { AccountPage } from "./pages/AccountPage/AccountPage";
 import { FriendsPage } from "./pages/FriendsPage/FriendsPage";
 import { GroupsPage } from "./pages/GroupsPage/GroupsPage";
@@ -13,6 +14,26 @@ import IsValidUser from "./pages/Authentication/IsValidUser";
 
 function App() {
   const netBalance = -100;
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const handleStorage = (event) => {
+      if (event.key === "splitapp-email-verified") {
+        window.location.replace("/groups");
+      }
+    };
+
+    window.addEventListener("storage", handleStorage);
+    return () => window.removeEventListener("storage", handleStorage);
+  }, []);
+
+  useEffect(() => {
+    if (new URLSearchParams(location.search).get("verified") !== "1") return;
+
+    window.localStorage.setItem("splitapp-email-verified", String(Date.now()));
+    navigate("/groups", { replace: true });
+  }, [location.search, navigate]);
 
   return (
     <Routes>
