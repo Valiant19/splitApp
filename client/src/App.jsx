@@ -1,6 +1,11 @@
 import "./App.css";
 import { useEffect } from "react";
-import { Routes, Route, useLocation, useNavigate } from "react-router-dom";
+import {
+  Routes,
+  Route,
+  useLocation,
+  useNavigate,
+} from "react-router-dom";
 import { AccountPage } from "./pages/AccountPage/AccountPage";
 import { FriendsPage } from "./pages/FriendsPage/FriendsPage";
 import { GroupsPage } from "./pages/GroupsPage/GroupsPage";

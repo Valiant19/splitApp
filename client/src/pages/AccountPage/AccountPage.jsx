@@ -2,13 +2,14 @@ import { useContext, useState } from "react";
 import { Footer } from "../../components/Footer";
 import { Header } from "../../components/Header";
 import { UserContext } from "../../context/UserContext";
-import { Navigate } from "react-router-dom";
+import { Navigate, useNavigate } from "react-router-dom";
 import axios from "axios";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
 
 export function AccountPage() {
   const { user, setUser, loading } = useContext(UserContext);
+  const navigate = useNavigate();
 
   const [showAddFriend, setShowAddFriend] = useState(false);
   const [showRemoveFriend, setShowRemoveFriend] = useState(false);
@@ -20,6 +21,8 @@ export function AccountPage() {
   const [usernameError, setUsernameError] = useState("");
   const [isSavingUsername, setIsSavingUsername] = useState(false);
   const [isRemovingFriend, setIsRemovingFriend] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [logoutError, setLogoutError] = useState("");
 
   const handleUsernameEdit = async () => {
     if (!isEditingUsername) {
@@ -103,8 +106,30 @@ export function AccountPage() {
     }
   };
 
+  const handleLogout = async () => {
+    try {
+      setIsLoggingOut(true);
+      setLogoutError("");
+
+      await axios.post(
+        `${API_URL}/api/v1/auth/logout`,
+        {},
+        { withCredentials: true },
+      );
+
+      setUser(null);
+      navigate("/log-in", { replace: true });
+    } catch (err) {
+      setLogoutError(
+        err.response?.data?.message || err.message || "Could not log out.",
+      );
+    } finally {
+      setIsLoggingOut(false);
+    }
+  };
+
   if (loading) return <p>Loading...</p>;
-  if (!user) return <Navigate to="/login" />;
+  if (!user) return <Navigate to="/log-in" replace />;
 
   return (
     <div className="h-dvh flex flex-col">
@@ -219,11 +244,18 @@ export function AccountPage() {
             </p>
           )}
 
+          {logoutError && (
+            <p className="text-center text-sm text-red-400" role="alert">
+              {logoutError}
+            </p>
+          )}
           <button
             type="button"
+            onClick={handleLogout}
+            disabled={isLoggingOut}
             className="h-12 rounded-2xl border border-[#46474b] text-white"
           >
-            Log out
+            {isLoggingOut ? "Logging out..." : "Log out"}
           </button>
         </div>
       </main>

@@ -5,7 +5,8 @@ import {
   checkVerificationStatus,
   getCurrentUser,
   loginUser,
-  resendVerificationEmail
+  resendVerificationEmail,
+  logout
 } from "../controllers/auth.controller.js";
 import { verifyAuth } from "../middleware/auth.middleware.js";
 
@@ -17,5 +18,6 @@ router.post("/resend-verification", resendVerificationEmail);
 router.get("/verify-email/:token", verifyEmail);
 router.get("/verification-status", checkVerificationStatus);
 router.get("/me", verifyAuth, getCurrentUser);
+router.post("/logout", verifyAuth, logout);
 
 export default router;

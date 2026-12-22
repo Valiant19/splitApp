@@ -220,6 +220,19 @@ const resendVerificationEmail = asyncHandler(async (req, res) => {
     );
 });
 
+const logout = async (req, res) => {
+  try {
+    res.clearCookie("uid", {
+      httpOnly: true,
+      secure: true,
+    });
+
+    return res.status(200).json({ message: "logged out successfully" });
+  } catch (error) {
+    return res.status(500).json({ message: error.message });
+  }
+};
+
 export {
   registerUser,
   verifyEmail,
@@ -227,4 +240,5 @@ export {
   getCurrentUser,
   loginUser,
   resendVerificationEmail,
+  logout,
 };
